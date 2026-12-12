@@ -297,6 +297,33 @@ check(IconLayout.contains(appID, in: folder) && IconLayout.contains("app.recent"
 check(IconLayout.validBundleID("com.apple.Maps"), "theme filename")
 check(!IconLayout.validBundleID("com..invalid") && !IconLayout.validBundleID("no-id"), "invalid theme names")
 
+// Simulate a records commit failure after a successful first batch item.
+try put(livePath, try plist(["iconLists": [[appID, "app.other"]]]))
+let retained = try theme(true)
+let savedRecords = file("Facet/IconTheme/records.json")
+let originalRecords = try Data(contentsOf: savedRecords)
+let beforeBatch = try iconIDs()
+let clipsBefore = try fm.contentsOfDirectory(atPath: file("WebClips").path).sorted()
+rejects("record commit failure") {
+    _ = try icons.apply(bundleID: "app.other", title: "Next", iconPNG: new, hideOriginal: true) { message in
+        if message.contains(".webclip/Info.plist") {
+            do {
+                try fm.removeItem(at: savedRecords)
+                try fm.createDirectory(at: savedRecords, withIntermediateDirectories: true)
+            } catch {
+                fatalError("Could not inject a record commit failure")
+            }
+        }
+    }
+}
+check(try iconIDs() == beforeBatch, "restore layout after failed commit")
+let clipsAfter = try fm.contentsOfDirectory(atPath: file("WebClips").path).sorted()
+check(clipsAfter == clipsBefore, "failed batch item removed")
+try fm.removeItem(at: savedRecords)
+try originalRecords.write(to: savedRecords)
+try icons.restore(retained, log: log)
+check(try iconIDs() == [appID, "app.other"], "successful first batch item remains restorable")
+
 print(checks, "checks,", failures, "failures")
 if failures > 0 {
     exit(1)

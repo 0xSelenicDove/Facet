@@ -182,6 +182,11 @@ final class IconThemeStore {
             log("direct WebClips grant failed (\(error.localizedDescription)), using Library lease")
         }
         let clipDir = "\(webClipsDir)/\(webclipID).webclip"
+        let existed = fm.fileExists(atPath: clipDir)
+        let iconPath = "\(clipDir)/icon.png"
+        let infoPath = "\(clipDir)/Info.plist"
+        let originalIcon = try StoredFile.readIfPresent(URL(fileURLWithPath: iconPath))
+        let originalInfo = try StoredFile.readIfPresent(URL(fileURLWithPath: infoPath))
         do {
             try ensureDirectory(clipDir)
         } catch {
@@ -193,8 +198,29 @@ final class IconThemeStore {
             throw error
         }
 
-        // 2. Write icon.png
-        let iconPath = "\(clipDir)/icon.png"
+        // Each batch item commits independently. If a later step fails, undo
+        // this item's assets without removing a previously installed theme.
+        var committed = false
+        defer {
+            if !committed {
+                do {
+                    if existed {
+                        for (path, original) in [(iconPath, originalIcon), (infoPath, originalInfo)] {
+                            if let original {
+                                try writeRawFile(path, data: original)
+                            } else if fm.fileExists(atPath: path) {
+                                try fm.removeItem(atPath: path)
+                            }
+                        }
+                    } else {
+                        try removeWebClipDirectory(clipDir)
+                    }
+                } catch {
+                    log("WebClip rollback failed: \(error.localizedDescription)")
+                }
+            }
+        }
+
         try writeRawFile(iconPath, data: iconPNG)
         log("wrote \(webclipID).webclip/icon.png (\(iconPNG.count)B)")
 
@@ -212,28 +238,28 @@ final class IconThemeStore {
         guard let infoData = try? PropertyListSerialization.data(fromPropertyList: info, format: .binary, options: 0) else {
             throw IconThemeError.io("could not encode WebClip Info.plist")
         }
-        try writeRawFile("\(clipDir)/Info.plist", data: infoData)
+        try writeRawFile(infoPath, data: infoData)
         log("wrote \(webclipID).webclip/Info.plist → \(cleanID)")
 
         let previous = existingIndex.map { records[$0] }
-        let replaced = try updateLayouts(bundle: cleanID, clip: webclipID,
-                                         previous: previous, hide: hideOriginal)
-
-        let record = ThemedIconRecord(
-            id: existingIndex.map { records[$0].id } ?? UUID(),
+        var record = ThemedIconRecord(
+            id: previous?.id ?? UUID(),
             bundleID: cleanID,
             webclipID: webclipID,
             title: cleanTitle,
             hideOriginal: hideOriginal,
-            createdAt: Date(),
-            replacedLayouts: replaced
+            createdAt: Date()
         )
-        if let idx = existingIndex {
-            records[idx] = record
-        } else {
-            records.insert(record, at: 0)
+        try updateLayouts(bundle: cleanID, clip: webclipID, previous: previous, hide: hideOriginal) { replaced in
+            record.replacedLayouts = replaced
+            if let idx = existingIndex {
+                records[idx] = record
+            } else {
+                records.insert(record, at: 0)
+            }
+            try saveRecords(records)
         }
-        try saveRecords(records)
+        committed = true
         saveThumbnail(iconPNG, webclipID: webclipID)
         return record
     }
@@ -247,8 +273,8 @@ final class IconThemeStore {
         guard let current = records.first(where: { $0.id == record.id && $0.webclipID == record.webclipID }) else {
             throw CocoaError(.fileReadNoSuchFile)
         }
-        _ = try updateLayouts(bundle: current.bundleID, clip: current.webclipID,
-                              previous: current, hide: nil)
+        try updateLayouts(bundle: current.bundleID, clip: current.webclipID,
+                          previous: current, hide: nil)
 
         try removeWebClipDirectory(clipDir)
         log("removed \(record.webclipID).webclip")
@@ -315,8 +341,9 @@ final class IconThemeStore {
 
     /// A nil mode removes only the managed clip, preserving later user edits.
     private func updateLayouts(
-        bundle: String, clip: String, previous: ThemedIconRecord?, hide: Bool?
-    ) throws -> [String] {
+        bundle: String, clip: String, previous: ThemedIconRecord?, hide: Bool?,
+        commit: ([String]) throws -> Void = { _ in }
+    ) throws {
         var replaced: [String] = []
         var writes: [(path: String, original: Data, edited: Data)] = []
         for (path, original, layout) in try layouts() {
@@ -343,20 +370,20 @@ final class IconThemeStore {
             let bytes = try PropertyListSerialization.data(fromPropertyList: edited, format: .binary, options: 0)
             writes.append((path, original, bytes))
         }
-        // If the secondary layout fails, roll back the primary before the record changes.
+        // Keep both layouts recoverable until the record has also been saved.
         var attempted = 0
         do {
             for write in writes {
                 attempted += 1
                 try writeRawFile(write.path, data: write.edited)
             }
+            try commit(replaced)
         } catch {
             for write in writes.prefix(attempted).reversed() {
                 try? writeRawFile(write.path, data: write.original)
             }
             throw error
         }
-        return replaced
     }
 
     // MARK: - Low-level File Helpers
