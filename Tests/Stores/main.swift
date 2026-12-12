@@ -155,6 +155,9 @@ try put(front, old)
 try put(back, old)
 try put("card.cache/Preview", old)
 let result = try wallet.apply(pngData: new, to: WalletCard(), log: log)
+let savedCard = wallet.backups().first!
+check(wallet.backupArtwork(savedCard) == old, "preview reads original artwork")
+check(try Data(contentsOf: file(front)) == new, "preview leaves current card untouched")
 let backup = "CardFace/Backups/" + result.backupID! + "/files/skin__strip.png"
 try fm.removeItem(at: file(backup))
 rejects("missing second artwork") {
@@ -186,6 +189,7 @@ check(icons.loadRecords().isEmpty && !fm.fileExists(atPath: clip.path), "clip cl
 
 // Simulate a cache failure after the artwork write. The manifest must already exist.
 wallet.deleteBackup(backupID: result.backupID!)
+check(wallet.backupArtwork(savedCard) == nil, "deleted backup has no preview")
 let initialCount = wallet.backups().count
 let blocked = file("card.cache/FrontFace")
 var injected = false
