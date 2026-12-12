@@ -42,6 +42,8 @@
 		F4B253B0E1F392BE017EE6C8 /* CardFaceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */; };
 		FBCE17F9C8789A9E5C362F75 /* FacetLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EAE9425FC10390CBDDA72A4 /* FacetLog.swift */; };
 		FC00280B7C1164BB3FBD555B /* SpringBoardTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = D624DD5F6D8E7691A16B7DEC /* SpringBoardTool.swift */; };
+		FF0F13FDCA600EF224BACD5A /* IconBatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F21A8FED7F6C6299191096A3 /* IconBatchView.swift */; };
+		FF55393C4C25CAF4390370B6 /* IconLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF5C3BD88B2A762E11571EA2 /* IconLayout.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -84,7 +86,9 @@
 		DE98B3D6F973884B75323BBF /* StatusBar.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StatusBar.m; sourceTree = "<group>"; };
 		E5CE4760FCE12B3150EE74BE /* TemporaryExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporaryExport.swift; sourceTree = "<group>"; };
 		EDA542404A4473E908506A27 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		EF5C3BD88B2A762E11571EA2 /* IconLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconLayout.swift; sourceTree = "<group>"; };
 		F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFaceApp.swift; sourceTree = "<group>"; };
+		F21A8FED7F6C6299191096A3 /* IconBatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBatchView.swift; sourceTree = "<group>"; };
 		FD64E5DA07FA84543F797548 /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -95,6 +99,7 @@
 				5478B82F918AB1F337BF7729 /* BinaryPlist.swift */,
 				AA7B13505F2F47952CFA13D2 /* CardStore.swift */,
 				1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */,
+				EF5C3BD88B2A762E11571EA2 /* IconLayout.swift */,
 				3563C1EE5E564BFBB502268E /* IconThemeStore.swift */,
 				1BD7E05733642CF9D53C6AAC /* PlistStore.swift */,
 				C685D06B7397B3980BE30198 /* Skins.swift */,
@@ -152,6 +157,7 @@
 				4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */,
 				F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */,
 				0EAE9425FC10390CBDDA72A4 /* FacetLog.swift */,
+				F21A8FED7F6C6299191096A3 /* IconBatchView.swift */,
 				11A4351731107830CE5A1F05 /* IconThemeTool.swift */,
 				B796EC12462A1529BB2971AB /* NeoSpringView.swift */,
 				C9D4428F6890FF02E2A89F88 /* RootView.swift */,
@@ -278,6 +284,8 @@
 				FBCE17F9C8789A9E5C362F75 /* FacetLog.swift in Sources */,
 				18D14991A74833E2DBD49B8C /* Hotd0g.swift in Sources */,
 				BAC798C3B1DCEBF18E65975D /* Hotd0gShim.m in Sources */,
+				FF0F13FDCA600EF224BACD5A /* IconBatchView.swift in Sources */,
+				FF55393C4C25CAF4390370B6 /* IconLayout.swift in Sources */,
 				150A0666401C24DA131ED700 /* IconThemeStore.swift in Sources */,
 				617FA485030F4D94CC33649E /* IconThemeTool.swift in Sources */,
 				43345A762779060650005602 /* NeoSpringView.swift in Sources */,
