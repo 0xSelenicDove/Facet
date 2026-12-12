@@ -120,17 +120,31 @@ rejects("array preferences") {
 let status = StatusBarStore.shared
 let classic = "Facet/StatusBarBackup/statusBarOverrides"
 let archive = "Facet/StatusBarBackup/StatusBarOverrides.archive"
+let classicPath = file("SpringBoard/statusBarOverrides").path
 try put(classic, old)
-try fm.createDirectory(at: file(archive), withIntermediateDirectories: true)
-rejects("unreadable status backup") {
-    try status.restore(log: log)
-}
-check(Hotd0g.removed.isEmpty && Hotd0g.saved.isEmpty, "no status writes on read failure")
-try fm.removeItem(at: file(archive))
-try put(archive, Data())
-Hotd0g.removed = []
+try put(archive, old)
 try status.restore(log: log)
-check(Hotd0g.removed == ["archive"], "valid empty marker")
+check(Hotd0g.removed == [classicPath, "archive"], "remove both status formats")
+check(Hotd0g.saved.isEmpty, "never replay stale status backups")
+check(!status.hasBackup, "discard stale backups")
+
+for useArchive in [true, false] {
+    status.usesArchive = useArchive
+    let active = useArchive ? "archive" : classicPath
+    let backup = file(useArchive ? archive : classic)
+    try put(useArchive ? archive : classic, old)
+    Hotd0g.removed = []
+    // Simulate a removal that returned success but left the file in place.
+    Hotd0g.saved[active] = new
+    rejects("status removal readback mismatch") {
+        try status.restoreActiveOverride(log: log)
+    }
+    check(fm.fileExists(atPath: backup.path), "retain backup on failed removal")
+    Hotd0g.saved[active] = nil
+    try status.restoreActiveOverride(log: log)
+    check(Hotd0g.removed == [active, active], "retry only the active format")
+    check(!fm.fileExists(atPath: backup.path), "discard active backup after verification")
+}
 
 let tones = ToneStore.shared
 for spec in tones.files where !spec.optional {
