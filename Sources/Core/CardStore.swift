@@ -362,6 +362,13 @@ final class CardStore {
         return restored
     }
 
+    /// Current artwork of a card as a 1536x969 PNG, for skin-pack snapshots.
+    func currentArtworkPNG(for card: WalletCard) -> Data? {
+        guard let art = readFirstArt(card.directory),
+              let image = Skins.image(fromArt: art) else { return nil }
+        return Skins.png(from: image, size: Skins.cardSize)
+    }
+
     func deleteBackup(backupID: String) {
         try? fm.removeItem(at: backupsDirectory.appendingPathComponent(backupID, isDirectory: true))
     }
