@@ -65,6 +65,17 @@ enum CardTextOverlay {
 
 // MARK: - Built-in designs (drawn in code)
 
+
+enum CardDesignCategory: String, CaseIterable, Identifiable {
+    case funny = "Funny"
+    case darkHumour = "Dark Humour"
+    case brokeMoney = "Broke / Money"
+    case clean = "Clean / Minimal"
+    case dark = "Dark"
+    case colourful = "Colourful / Gradient"
+    var id: String { rawValue }
+}
+
 struct CardDesign: Identifiable {
     let id: String
     let name: String
@@ -74,6 +85,7 @@ struct CardDesign: Identifiable {
     let bottomColor: UIColor
     let textColor: UIColor
     let accentColor: UIColor
+    let category: CardDesignCategory
 
     func render() -> UIImage {
         let size = Skins.cardSize
@@ -139,56 +151,424 @@ enum CardDesignGallery {
                    topColor: UIColor(red: 0.98, green: 0.80, blue: 0.10, alpha: 1),
                    bottomColor: UIColor(red: 0.96, green: 0.55, blue: 0.08, alpha: 1),
                    textColor: UIColor(red: 0.08, green: 0.08, blue: 0.10, alpha: 1),
-                   accentColor: .white),
+                   accentColor: .white,
+                   category: .brokeMoney),
         CardDesign(id: "processing", name: "Processing…",
                    headline: "MY BANK ACCOUNT: PROCESSING…",
                    subline: "savings: 0% · snacks: 100%",
                    topColor: UIColor(red: 0.96, green: 0.93, blue: 0.87, alpha: 1),
                    bottomColor: UIColor(red: 0.90, green: 0.84, blue: 0.74, alpha: 1),
                    textColor: UIColor(red: 0.05, green: 0.10, blue: 0.28, alpha: 1),
-                   accentColor: UIColor(red: 0.90, green: 0.20, blue: 0.16, alpha: 1)),
+                   accentColor: UIColor(red: 0.90, green: 0.20, blue: 0.16, alpha: 1),
+                   category: .funny),
         CardDesign(id: "declined", name: "Declined Era",
                    headline: "DECLINED IS MY LOVE LANGUAGE",
                    subline: "try again? absolutely not",
                    topColor: UIColor(red: 0.10, green: 0.02, blue: 0.16, alpha: 1),
                    bottomColor: UIColor(red: 0.38, green: 0.05, blue: 0.42, alpha: 1),
                    textColor: .white,
-                   accentColor: UIColor(red: 1.0, green: 0.35, blue: 0.75, alpha: 1)),
+                   accentColor: UIColor(red: 1.0, green: 0.35, blue: 0.75, alpha: 1),
+                   category: .darkHumour),
         CardDesign(id: "payday", name: "Payday Millionaire",
                    headline: "PAYDAY MILLIONAIRE (FOR 4 HOURS)",
                    subline: "rich in spirit, poor by Friday",
                    topColor: UIColor(red: 0.02, green: 0.35, blue: 0.22, alpha: 1),
                    bottomColor: UIColor(red: 0.05, green: 0.65, blue: 0.38, alpha: 1),
                    textColor: .white,
-                   accentColor: UIColor(red: 1.0, green: 0.85, blue: 0.25, alpha: 1)),
+                   accentColor: UIColor(red: 1.0, green: 0.85, blue: 0.25, alpha: 1),
+                   category: .brokeMoney),
         CardDesign(id: "midnight", name: "Midnight",
                    headline: "MIDNIGHT",
                    subline: "tap to pay, no questions asked",
                    topColor: UIColor(red: 0.03, green: 0.04, blue: 0.10, alpha: 1),
                    bottomColor: UIColor(red: 0.10, green: 0.14, blue: 0.32, alpha: 1),
                    textColor: .white,
-                   accentColor: UIColor(red: 0.45, green: 0.70, blue: 1.0, alpha: 1)),
+                   accentColor: UIColor(red: 0.45, green: 0.70, blue: 1.0, alpha: 1),
+                   category: .dark),
         CardDesign(id: "sunset", name: "Sunset",
                    headline: "GOLDEN HOUR",
                    subline: "spending like it's summer",
                    topColor: UIColor(red: 0.98, green: 0.45, blue: 0.25, alpha: 1),
                    bottomColor: UIColor(red: 0.72, green: 0.16, blue: 0.45, alpha: 1),
                    textColor: .white,
-                   accentColor: UIColor(red: 1.0, green: 0.85, blue: 0.40, alpha: 1)),
+                   accentColor: UIColor(red: 1.0, green: 0.85, blue: 0.40, alpha: 1),
+                   category: .colourful),
         CardDesign(id: "mint", name: "Mint Fresh",
                    headline: "FRESH FUNDS",
                    subline: "new card, who dis?",
                    topColor: UIColor(red: 0.55, green: 0.95, blue: 0.82, alpha: 1),
                    bottomColor: UIColor(red: 0.15, green: 0.72, blue: 0.62, alpha: 1),
                    textColor: UIColor(red: 0.02, green: 0.25, blue: 0.22, alpha: 1),
-                   accentColor: .white),
+                   accentColor: .white,
+                   category: .clean),
         CardDesign(id: "mono", name: "Mono",
                    headline: "LESS, BUT BETTER",
                    subline: "minimal card, maximal taps",
                    topColor: UIColor(red: 0.96, green: 0.96, blue: 0.96, alpha: 1),
                    bottomColor: UIColor(red: 0.78, green: 0.78, blue: 0.80, alpha: 1),
                    textColor: UIColor(red: 0.08, green: 0.08, blue: 0.10, alpha: 1),
-                   accentColor: UIColor(red: 0.08, green: 0.08, blue: 0.10, alpha: 1)),
+                   accentColor: UIColor(red: 0.08, green: 0.08, blue: 0.10, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "tap-pray", name: "Tap and Pray",
+                   headline: "TAP AND PRAY",
+                   subline: "contactless confidence, zero evidence",
+                   topColor: UIColor(red: 0.04, green: 0.12, blue: 0.27, alpha: 1),
+                   bottomColor: UIColor(red: 0.05, green: 0.49, blue: 0.48, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.77, blue: 0.26, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "main-character", name: "Main Character",
+                   headline: "MAIN CHARACTER ENERGY",
+                   subline: "budget of a background extra",
+                   topColor: UIColor(red: 0.42, green: 0.12, blue: 0.75, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.18, blue: 0.58, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 0.88, blue: 0.30, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "goblin", name: "Professional Goblin",
+                   headline: "PROFESSIONAL GOBLIN",
+                   subline: "paid in snacks and bad decisions",
+                   topColor: UIColor(red: 0.08, green: 0.33, blue: 0.18, alpha: 1),
+                   bottomColor: UIColor(red: 0.30, green: 0.49, blue: 0.06, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1),
+                   accentColor: UIColor(red: 0.98, green: 0.57, blue: 0.24, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "no-thoughts", name: "No Thoughts",
+                   headline: "NO THOUGHTS, JUST TAP",
+                   subline: "brain empty, basket full",
+                   topColor: UIColor(red: 0.49, green: 0.83, blue: 0.99, alpha: 1),
+                   bottomColor: UIColor(red: 0.77, green: 0.71, blue: 0.99, alpha: 1),
+                   textColor: UIColor(red: 0.09, green: 0.15, blue: 0.33, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "menace", name: "Certified Menace",
+                   headline: "CERTIFIED MENACE",
+                   subline: "small purchases, huge consequences",
+                   topColor: UIColor(red: 0.86, green: 0.15, blue: 0.15, alpha: 1),
+                   bottomColor: UIColor(red: 0.50, green: 0.11, blue: 0.11, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "treat", name: "Treat Yourself",
+                   headline: "TREAT YOURSELF (AGAIN)",
+                   subline: "future me can deal with it",
+                   topColor: UIColor(red: 1.00, green: 0.82, blue: 0.66, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.50, blue: 0.42, alpha: 1),
+                   textColor: UIColor(red: 0.26, green: 0.08, blue: 0.03, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 0.97, blue: 0.93, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "mystery", name: "Mystery Shopper",
+                   headline: "MYSTERY CHARGE? THAT WAS ME",
+                   subline: "£4.99 at 2am, no memory",
+                   topColor: UIColor(red: 0.15, green: 0.15, blue: 0.16, alpha: 1),
+                   bottomColor: UIColor(red: 0.22, green: 0.19, blue: 0.64, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.13, green: 0.83, blue: 0.93, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "cardboard-royalty", name: "Cardboard Royalty",
+                   headline: "ROYALTY, BUT MAKE IT BROKE",
+                   subline: "crown imaginary, overdraft real",
+                   topColor: UIColor(red: 0.35, green: 0.11, blue: 0.53, alpha: 1),
+                   bottomColor: UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.77, blue: 0.26, alpha: 1),
+                   category: .funny),
+        CardDesign(id: "declined-again", name: "Declined Again",
+                   headline: "DECLINED AGAIN. SHOCKING.",
+                   subline: "the machine knows me too well",
+                   topColor: UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1),
+                   bottomColor: UIColor(red: 0.50, green: 0.11, blue: 0.11, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.94, green: 0.27, blue: 0.27, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "jumpscare", name: "Balance Jumpscare",
+                   headline: "BALANCE: JUMPSCARE",
+                   subline: "open the app if you dare",
+                   topColor: UIColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1),
+                   bottomColor: UIColor(red: 0.25, green: 0.25, blue: 0.27, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.64, green: 0.90, blue: 0.21, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "debt-fan", name: "Debt Collector Fan Club",
+                   headline: "DEBT COLLECTORS LOVE ME",
+                   subline: "at least someone calls",
+                   topColor: UIColor(red: 0.20, green: 0.25, blue: 0.33, alpha: 1),
+                   bottomColor: UIColor(red: 0.01, green: 0.02, blue: 0.09, alpha: 1),
+                   textColor: UIColor(red: 0.89, green: 0.91, blue: 0.94, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.62, blue: 0.04, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "flatline", name: "Financial Flatline",
+                   headline: "FINANCIALLY FLATLINING",
+                   subline: "still tapping, somehow",
+                   topColor: UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.07, green: 0.31, blue: 0.29, alpha: 1),
+                   textColor: UIColor(red: 0.80, green: 0.98, blue: 0.95, alpha: 1),
+                   accentColor: UIColor(red: 0.94, green: 0.27, blue: 0.27, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "overlord", name: "Overdraft Overlord",
+                   headline: "OVERDRAFT IS MY OVERLORD",
+                   subline: "I work for the bank now",
+                   topColor: UIColor(red: 0.23, green: 0.03, blue: 0.39, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 1),
+                   textColor: UIColor(red: 0.93, green: 0.91, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.75, green: 0.75, blue: 0.75, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "horror-wallet", name: "Horror Wallet",
+                   headline: "MY WALLET IS A HORROR FILM",
+                   subline: "every tap is a plot twist",
+                   topColor: UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.53, green: 0.07, blue: 0.22, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 0.97, blue: 0.93, alpha: 1),
+                   accentColor: UIColor(red: 0.86, green: 0.15, blue: 0.15, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "regret", name: "Buy Now, Regret",
+                   headline: "BUY NOW, REGRET FOREVER",
+                   subline: "interest rates included",
+                   topColor: UIColor(red: 0.16, green: 0.15, blue: 0.14, alpha: 1),
+                   bottomColor: UIColor(red: 0.60, green: 0.20, blue: 0.07, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 0.93, blue: 0.84, alpha: 1),
+                   accentColor: UIColor(red: 0.98, green: 0.57, blue: 0.24, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "statement", name: "Statement Season",
+                   headline: "TAP NOW, CRY AT STATEMENT",
+                   subline: "emotional damage, itemised",
+                   topColor: UIColor(red: 0.09, green: 0.15, blue: 0.33, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 1),
+                   textColor: UIColor(red: 0.86, green: 0.92, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.45, blue: 0.71, alpha: 1),
+                   category: .darkHumour),
+        CardDesign(id: "until-friday", name: "Until Friday",
+                   headline: "£3.47 UNTIL FRIDAY",
+                   subline: "a meal deal is a luxury now",
+                   topColor: UIColor(red: 0.92, green: 0.70, blue: 0.03, alpha: 1),
+                   bottomColor: UIColor(red: 0.98, green: 0.45, blue: 0.09, alpha: 1),
+                   textColor: UIColor(red: 0.09, green: 0.09, blue: 0.11, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 0.97, blue: 0.93, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "decorative-savings", name: "Decorative Savings",
+                   headline: "SAVINGS: PURELY DECORATIVE",
+                   subline: "£0.00, but make it aesthetic",
+                   topColor: UIColor(red: 0.65, green: 0.77, blue: 0.63, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.97, blue: 0.88, alpha: 1),
+                   textColor: UIColor(red: 0.08, green: 0.33, blue: 0.18, alpha: 1),
+                   accentColor: UIColor(red: 0.83, green: 0.69, blue: 0.22, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "payday-vanished", name: "Payday Vanished",
+                   headline: "PAYDAY? GONE IN 60 SECONDS",
+                   subline: "rent ate first",
+                   topColor: UIColor(red: 0.02, green: 0.59, blue: 0.41, alpha: 1),
+                   bottomColor: UIColor(red: 0.02, green: 0.31, blue: 0.23, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.77, blue: 0.26, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "credit-bin", name: "Credit Score Bin",
+                   headline: "CREDIT SCORE IN THE BIN",
+                   subline: "recycling not available",
+                   topColor: UIColor(red: 0.44, green: 0.44, blue: 0.48, alpha: 1),
+                   bottomColor: UIColor(red: 0.15, green: 0.15, blue: 0.16, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.64, green: 0.90, blue: 0.21, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "rich-memes", name: "Rich in Memes",
+                   headline: "RICH IN MEMES, POOR IN £",
+                   subline: "net worth: vibes",
+                   topColor: UIColor(red: 0.93, green: 0.28, blue: 0.60, alpha: 1),
+                   bottomColor: UIColor(red: 0.49, green: 0.23, blue: 0.93, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.13, green: 0.83, blue: 0.93, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "rent-due", name: "Rent Due",
+                   headline: "RENT DUE, VIBES OVERDUE",
+                   subline: "landlord gets paid, I get character",
+                   topColor: UIColor(red: 0.76, green: 0.25, blue: 0.05, alpha: 1),
+                   bottomColor: UIColor(red: 0.53, green: 0.07, blue: 0.22, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 0.97, blue: 0.93, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "emergency-vibes", name: "Emergency Vibes",
+                   headline: "EMERGENCY FUND: GOOD VIBES",
+                   subline: "in case of emergency, panic",
+                   topColor: UIColor(red: 0.06, green: 0.46, blue: 0.43, alpha: 1),
+                   bottomColor: UIColor(red: 0.09, green: 0.15, blue: 0.33, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.98, green: 0.44, blue: 0.52, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "twelve-dream", name: "Twelve Pounds and a Dream",
+                   headline: "£12 AND A DREAM",
+                   subline: "dream currently on finance",
+                   topColor: UIColor(red: 0.11, green: 0.31, blue: 0.85, alpha: 1),
+                   bottomColor: UIColor(red: 0.02, green: 0.71, blue: 0.83, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .brokeMoney),
+        CardDesign(id: "arctic", name: "Arctic White",
+                   headline: "TAP & GO",
+                   subline: "£ · contactless",
+                   topColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.91, green: 0.93, blue: 0.95, alpha: 1),
+                   textColor: UIColor(red: 0.15, green: 0.15, blue: 0.16, alpha: 1),
+                   accentColor: UIColor(red: 0.58, green: 0.64, blue: 0.72, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "stone", name: "Stone",
+                   headline: "SIMPLE.",
+                   subline: "£ everyday spend",
+                   topColor: UIColor(red: 0.96, green: 0.95, blue: 0.92, alpha: 1),
+                   bottomColor: UIColor(red: 0.89, green: 0.85, blue: 0.78, alpha: 1),
+                   textColor: UIColor(red: 0.16, green: 0.15, blue: 0.14, alpha: 1),
+                   accentColor: UIColor(red: 0.66, green: 0.64, blue: 0.62, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "skyline", name: "Skyline",
+                   headline: "CLEAR SKIES",
+                   subline: "£ tap to pay",
+                   topColor: UIColor(red: 0.96, green: 0.98, blue: 1.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.84, green: 0.92, blue: 0.97, alpha: 1),
+                   textColor: UIColor(red: 0.09, green: 0.15, blue: 0.33, alpha: 1),
+                   accentColor: UIColor(red: 0.22, green: 0.74, blue: 0.97, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "blush", name: "Blush",
+                   headline: "SOFT TOUCH",
+                   subline: "£ contactless",
+                   topColor: UIColor(red: 1.00, green: 0.97, blue: 0.97, alpha: 1),
+                   bottomColor: UIColor(red: 0.96, green: 0.85, blue: 0.86, alpha: 1),
+                   textColor: UIColor(red: 0.31, green: 0.03, blue: 0.14, alpha: 1),
+                   accentColor: UIColor(red: 0.96, green: 0.45, blue: 0.71, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "sand", name: "Sand Dune",
+                   headline: "CALM CASH",
+                   subline: "£ spend smart",
+                   topColor: UIColor(red: 1.00, green: 0.98, blue: 0.93, alpha: 1),
+                   bottomColor: UIColor(red: 0.92, green: 0.85, blue: 0.69, alpha: 1),
+                   textColor: UIColor(red: 0.26, green: 0.08, blue: 0.03, alpha: 1),
+                   accentColor: UIColor(red: 0.83, green: 0.69, blue: 0.22, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "lilac", name: "Frosted Lilac",
+                   headline: "LIGHT & EASY",
+                   subline: "£ tap & go",
+                   topColor: UIColor(red: 0.98, green: 0.97, blue: 1.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.89, green: 0.85, blue: 0.96, alpha: 1),
+                   textColor: UIColor(red: 0.23, green: 0.03, blue: 0.39, alpha: 1),
+                   accentColor: UIColor(red: 0.65, green: 0.55, blue: 0.98, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "sage-clean", name: "Sage",
+                   headline: "QUIET MONEY",
+                   subline: "£ calm and collected",
+                   topColor: UIColor(red: 0.94, green: 0.97, blue: 0.93, alpha: 1),
+                   bottomColor: UIColor(red: 0.81, green: 0.89, blue: 0.78, alpha: 1),
+                   textColor: UIColor(red: 0.10, green: 0.18, blue: 0.10, alpha: 1),
+                   accentColor: UIColor(red: 0.40, green: 0.64, blue: 0.05, alpha: 1),
+                   category: .clean),
+        CardDesign(id: "black-card", name: "Midnight Black",
+                   headline: "BLACK CARD",
+                   subline: "£ premium",
+                   topColor: UIColor(red: 0.10, green: 0.10, blue: 0.12, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.75, green: 0.75, blue: 0.75, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "vault", name: "Navy Vault",
+                   headline: "VAULT",
+                   subline: "£ secure spend",
+                   topColor: UIColor(red: 0.06, green: 0.13, blue: 0.25, alpha: 1),
+                   bottomColor: UIColor(red: 0.02, green: 0.04, blue: 0.09, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.23, green: 0.51, blue: 0.96, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "charcoal-gold", name: "Charcoal Gold",
+                   headline: "GOLD STANDARD",
+                   subline: "£ · VIP",
+                   topColor: UIColor(red: 0.17, green: 0.17, blue: 0.17, alpha: 1),
+                   bottomColor: UIColor(red: 0.07, green: 0.07, blue: 0.07, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.83, green: 0.69, blue: 0.22, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "emerald-night", name: "Emerald Night",
+                   headline: "EMERALD",
+                   subline: "£ contactless",
+                   topColor: UIColor(red: 0.04, green: 0.24, blue: 0.18, alpha: 1),
+                   bottomColor: UIColor(red: 0.01, green: 0.10, blue: 0.07, alpha: 1),
+                   textColor: UIColor(red: 0.93, green: 0.99, blue: 0.96, alpha: 1),
+                   accentColor: UIColor(red: 0.06, green: 0.73, blue: 0.51, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "noir", name: "Burgundy Noir",
+                   headline: "NOIR",
+                   subline: "£ evening spend",
+                   topColor: UIColor(red: 0.24, green: 0.04, blue: 0.08, alpha: 1),
+                   bottomColor: UIColor(red: 0.08, green: 0.01, blue: 0.03, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 0.97, blue: 0.93, alpha: 1),
+                   accentColor: UIColor(red: 0.62, green: 0.07, blue: 0.22, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "carbon", name: "Carbon",
+                   headline: "CARBON",
+                   subline: "£ tap. done.",
+                   topColor: UIColor(red: 0.15, green: 0.16, blue: 0.19, alpha: 1),
+                   bottomColor: UIColor(red: 0.05, green: 0.06, blue: 0.07, alpha: 1),
+                   textColor: UIColor(red: 0.90, green: 0.91, blue: 0.92, alpha: 1),
+                   accentColor: UIColor(red: 0.13, green: 0.83, blue: 0.93, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "royal-purple", name: "Royal Purple",
+                   headline: "ROYAL",
+                   subline: "£ premium plus",
+                   topColor: UIColor(red: 0.16, green: 0.08, blue: 0.33, alpha: 1),
+                   bottomColor: UIColor(red: 0.05, green: 0.02, blue: 0.13, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.55, green: 0.36, blue: 0.96, alpha: 1),
+                   category: .dark),
+        CardDesign(id: "ocean", name: "Ocean Wave",
+                   headline: "MAKE WAVES",
+                   subline: "£ contactless",
+                   topColor: UIColor(red: 0.00, green: 0.78, blue: 1.00, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.45, blue: 1.00, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.40, green: 0.91, blue: 0.98, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "bubblegum", name: "Bubblegum",
+                   headline: "POP!",
+                   subline: "£ fun money",
+                   topColor: UIColor(red: 1.00, green: 0.56, blue: 0.67, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.30, blue: 0.55, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "lime", name: "Lime Punch",
+                   headline: "ZESTY",
+                   subline: "£ fresh spend",
+                   topColor: UIColor(red: 0.83, green: 1.00, blue: 0.25, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.70, blue: 0.42, alpha: 1),
+                   textColor: UIColor(red: 0.02, green: 0.18, blue: 0.09, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "peach", name: "Peach Sorbet",
+                   headline: "SWEET SPEND",
+                   subline: "£ tap & go",
+                   topColor: UIColor(red: 1.00, green: 0.82, blue: 0.66, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.55, blue: 0.58, alpha: 1),
+                   textColor: UIColor(red: 0.31, green: 0.03, blue: 0.14, alpha: 1),
+                   accentColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "violet", name: "Electric Violet",
+                   headline: "NEON NIGHTS",
+                   subline: "£ · after dark",
+                   topColor: UIColor(red: 0.56, green: 0.18, blue: 0.89, alpha: 1),
+                   bottomColor: UIColor(red: 1.00, green: 0.00, blue: 0.66, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "tropical", name: "Tropical",
+                   headline: "PARADISE",
+                   subline: "£ holiday money",
+                   topColor: UIColor(red: 0.00, green: 0.90, blue: 0.63, alpha: 1),
+                   bottomColor: UIColor(red: 0.00, green: 0.66, blue: 0.91, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.99, green: 0.88, blue: 0.28, alpha: 1),
+                   category: .colourful),
+        CardDesign(id: "fireworks", name: "Fireworks",
+                   headline: "SPARK",
+                   subline: "£ light it up",
+                   topColor: UIColor(red: 1.00, green: 0.32, blue: 0.18, alpha: 1),
+                   bottomColor: UIColor(red: 0.87, green: 0.14, blue: 0.46, alpha: 1),
+                   textColor: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1),
+                   accentColor: UIColor(red: 0.98, green: 0.75, blue: 0.14, alpha: 1),
+                   category: .colourful),
     ]
 }
 
@@ -286,36 +666,61 @@ struct CardGalleryView: View {
 
     @EnvironmentObject private var model: AppModel
     @State private var selected: CardDesign?
+    @State private var selectedCategory: CardDesignCategory?
 
     private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
+    private var visibleDesigns: [CardDesign] {
+        guard let selectedCategory else { return CardDesignGallery.designs }
+        return CardDesignGallery.designs.filter { $0.category == selectedCategory }
+    }
+
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(CardDesignGallery.designs) { design in
-                    Button {
-                        selected = design
-                    } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Image(uiImage: design.render())
-                                .resizable()
-                                .scaledToFill()
-                                .aspectRatio(1536.0 / 969.0, contentMode: .fit)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
-                                )
-                            Text(design.name)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-                        }
+        VStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    categoryChip(title: "All", category: nil)
+                    ForEach(CardDesignCategory.allCases) { category in
+                        categoryChip(title: category.rawValue, category: category)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
             }
-            .padding(16)
+
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 14) {
+                    ForEach(visibleDesigns) { design in
+                        Button {
+                            selected = design
+                        } label: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Image(uiImage: design.render())
+                                    .resizable()
+                                    .scaledToFill()
+                                    .aspectRatio(1536.0 / 969.0, contentMode: .fit)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                                    )
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(design.name)
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Text(design.category.rawValue)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(16)
+            }
         }
         .navigationTitle("Design Gallery")
         .navigationBarTitleDisplayMode(.inline)
@@ -324,6 +729,25 @@ struct CardGalleryView: View {
                 .environmentObject(model)
         }
         .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
+    }
+
+    private func categoryChip(title: String, category: CardDesignCategory?) -> some View {
+        let isSelected = selectedCategory == category
+        let count = category.map { cat in
+            CardDesignGallery.designs.filter { $0.category == cat }.count
+        } ?? CardDesignGallery.designs.count
+        return Button {
+            selectedCategory = category
+        } label: {
+            Text("\(title) · \(count)")
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(isSelected ? Color.accentColor : Color.secondary.opacity(0.15),
+                            in: Capsule())
+                .foregroundStyle(isSelected ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
     }
 }
 
