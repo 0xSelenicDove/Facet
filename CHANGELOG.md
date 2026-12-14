@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.2] - 2026-12-14
+
+### Fixed
+
+- Since 0.2.0, System Tweaks (and other modules) failed with "Could not obtain access: NSPOSIXErrorDomain 1" — the in-place backup folder is hidden, and FileProvider refuses to grant hidden items; the grant now falls back to the `Library` token, which covers it.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed
