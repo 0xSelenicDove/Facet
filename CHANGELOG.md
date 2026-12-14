@@ -2,6 +2,12 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- Connecting to a self-hosted / plain-HTTP (`http://…`) AI endpoint was blocked by App Transport Security — added an ATS exception to allow non-HTTPS endpoints.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

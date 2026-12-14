@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [0.2.1] - 2026-12-14
+
+### 修复
+
+- 连接自建 / 明文 HTTP（`http://…`）的 AI 接口时被 App Transport Security 拦截（提示需要安全连接）——已加入 ATS 例外，允许连接非 HTTPS 接口。
+
 ## [0.2.0] - 2026-12-14
 
 ### 新增
