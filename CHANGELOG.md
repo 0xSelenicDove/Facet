@@ -6,6 +6,7 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 
 ### Fixed
 
+- Severe lag / second-generation freeze in the AI Home Organizer — streaming updates are throttled to ~10fps, the plan preview layout is computed once and cached, the message list is lazy, and the miniature page cards skip redraw when unchanged.
 - Connecting to a self-hosted / plain-HTTP (`http://…`) AI endpoint was blocked by App Transport Security — added an ATS exception to allow non-HTTPS endpoints.
 
 ## [0.2.0] - 2026-12-14

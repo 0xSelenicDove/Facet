@@ -232,6 +232,7 @@ struct HomeOrganizerTool: View {
                                     }
                                 } label: {
                                     MiniHomePageCard(page: page, isSelected: selected)
+                                        .equatable()
                                         .id(page)
                                 }
                                 .buttonStyle(.plain)
@@ -274,7 +275,7 @@ struct HomeOrganizerTool: View {
         } else if model.messages.isEmpty && !model.isGenerating {
             emptyPromptSuggestions
         } else {
-            VStack(spacing: 12) {
+            LazyVStack(spacing: 12) {
                 ForEach(model.messages) { msg in
                     messageRow(msg)
                         .id(msg.id)
@@ -420,7 +421,7 @@ struct HomeOrganizerTool: View {
                 }
 
                 if let plan = msg.plan {
-                    planCard(plan)
+                    planCard(plan, previewPages: msg.previewPages)
                 }
 
                 if !msg.options.isEmpty {
@@ -469,9 +470,8 @@ struct HomeOrganizerTool: View {
         }
     }
 
-    private func planCard(_ plan: OrganizerPlan) -> some View {
-        let previewPages = HomeOrganizerStore.simulatePreviewPages(plan: plan, currentPages: model.pages)
-        return VStack(alignment: .leading, spacing: 10) {
+    private func planCard(_ plan: OrganizerPlan, previewPages: [HomePageSummary]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             Divider()
 
             if !previewPages.isEmpty {
@@ -846,12 +846,17 @@ private struct ThinkingView: View {
 
 // MARK: - Miniature iPhone Home Screen Page Card
 
-struct MiniHomePageCard: View {
+struct MiniHomePageCard: View, Equatable {
     let page: HomePageSummary
     let isSelected: Bool
     var showCheckmark: Bool = true
     /// Preview mode shows icon slots ("18 图标"); the page selector shows total apps.
     var showsIconCount: Bool = false
+
+    static func == (l: MiniHomePageCard, r: MiniHomePageCard) -> Bool {
+        l.page == r.page && l.isSelected == r.isSelected
+            && l.showCheckmark == r.showCheckmark && l.showsIconCount == r.showsIconCount
+    }
 
     var body: some View {
         VStack(spacing: 6) {

@@ -81,6 +81,9 @@ struct OrganizerChatMessage: Identifiable {
     var isError: Bool = false
     /// Quick-reply options the model offered; tapping one sends it as the next turn.
     var options: [String] = []
+    /// Preview layout computed once when the message arrives, so the chat never re-packs 200+
+    /// apps on every redraw (which froze the UI during streaming).
+    var previewPages: [HomePageSummary] = []
 }
 
 struct LayoutSnapshot: Identifiable, Codable, Equatable {
@@ -1177,6 +1180,9 @@ final class HomeOrganizerModel: ObservableObject {
     @Published var thinkingElapsed = 0
     private var thinkingTimer: Timer?
     private var thinkingStart: Date?
+    /// Throttles streaming UI updates so a fast token stream doesn't re-run the whole view body
+    /// (and every miniature Canvas) on each chunk.
+    private var lastStreamUIUpdate = Date.distantPast
     @Published var includeFoldersForAI = false
     @Published var previewingPlan: OrganizerPlan?
 
@@ -1339,6 +1345,7 @@ final class HomeOrganizerModel: ObservableObject {
         thinkingTimer = nil
         thinkingStart = nil
         thinkingElapsed = 0
+        lastStreamUIUpdate = .distantPast
 
         let cfg = apiConfig
         let hist = Array(messages.dropLast())
@@ -1372,6 +1379,11 @@ final class HomeOrganizerModel: ObservableObject {
                             guard !Task.isCancelled else { return }
                             if !reasoning.isEmpty { self.beginThinkingIfNeeded() }
                             if !content.isEmpty, self.thinkingTimer != nil { self.freezeThinking() }
+                            // Coalesce rapid chunks: refresh the UI at most ~10x/s. The final
+                            // reply is rendered from the message, so dropped frames are harmless.
+                            let now = Date()
+                            guard now.timeIntervalSince(self.lastStreamUIUpdate) >= 0.1 else { return }
+                            self.lastStreamUIUpdate = now
                             self.streamingReasoning = reasoning
                             self.streamingText = content
                         }
@@ -1396,7 +1408,11 @@ final class HomeOrganizerModel: ObservableObject {
 
         switch result {
         case .success(let (reply, reasoning, plan, options)):
-            messages.append(OrganizerChatMessage(isUser: false, text: reply, reasoning: reasoning, plan: plan, thinkingSeconds: secs, options: options))
+            var msg = OrganizerChatMessage(isUser: false, text: reply, reasoning: reasoning, plan: plan, thinkingSeconds: secs, options: options)
+            if let plan {
+                msg.previewPages = HomeOrganizerStore.simulatePreviewPages(plan: plan, currentPages: pages)
+            }
+            messages.append(msg)
         case .failure(let err):
             if err is CancellationError || (err as NSError).code == NSURLErrorCancelled {
                 if !partialReasoning.isEmpty {
