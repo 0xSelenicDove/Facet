@@ -249,7 +249,10 @@ struct SandboxTokenView: View {
         }
         .navigationTitle(L("Sandbox Token (blobswap)"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { paths = Hotd0g.activeTokenPaths }
+        .onAppear {
+            paths = Hotd0g.activeTokenPaths
+            autoActivateIfNeeded()
+        }
         .alert(Brand.name, isPresented: Binding(
             get: { statusMessage != nil },
             set: { if !$0 { statusMessage = nil } }
@@ -260,7 +263,18 @@ struct SandboxTokenView: View {
         }
     }
 
+    private func autoActivateIfNeeded() {
+        guard !isActivating else { return }
+        guard !Hotd0g.isHelperActivatedThisSession || helperToken.isEmpty else { return }
+        guard Hotd0g.isUnsandboxed || !Hotd0g.bundleMismatch() else { return }
+        runActivation(copyToClipboard: false, showAlert: false)
+    }
+
     private func activateAndCopy() {
+        runActivation(copyToClipboard: true, showAlert: true)
+    }
+
+    private func runActivation(copyToClipboard: Bool, showAlert: Bool) {
         guard !isActivating else { return }
         isActivating = true
         DispatchQueue.global(qos: .userInitiated).async {
@@ -269,18 +283,24 @@ struct SandboxTokenView: View {
                 isActivating = false
                 if result.succeeded {
                     helperToken = result.combinedToken
-                    UIPasteboard.general.string = result.combinedToken
+                    if copyToClipboard {
+                        UIPasteboard.general.string = result.combinedToken
+                    }
                     paths = Hotd0g.activeTokenPaths
-                    if result.errors.isEmpty {
-                        statusMessage = L("Activation succeeded. Token copied to clipboard.")
-                    } else {
-                        statusMessage = L("Token copied to clipboard, but some paths failed:") +
-                            "\n" + result.errors.joined(separator: "\n")
+                    if showAlert {
+                        if result.errors.isEmpty {
+                            statusMessage = L("Activation succeeded. Token copied to clipboard.")
+                        } else {
+                            statusMessage = L("Token copied to clipboard, but some paths failed:") +
+                                "\n" + result.errors.joined(separator: "\n")
+                        }
                     }
                 } else {
                     helperToken = Hotd0g.lastHelperToken
-                    let detail = result.errors.isEmpty ? "" : "\n" + result.errors.joined(separator: "\n")
-                    statusMessage = L("Activation failed.") + detail
+                    if showAlert {
+                        let detail = result.errors.isEmpty ? "" : "\n" + result.errors.joined(separator: "\n")
+                        statusMessage = L("Activation failed.") + detail
+                    }
                 }
             }
         }

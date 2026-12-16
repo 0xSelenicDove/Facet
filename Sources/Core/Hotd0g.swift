@@ -173,12 +173,22 @@ enum Hotd0g {
     ]
 
     private static let helperTokenDefaultsKey = "Facet.helperToken.v1"
+    private static var helperActivatedFlag = false
+
+    static var isHelperActivatedThisSession: Bool {
+        tokenLock.lock()
+        defer { tokenLock.unlock() }
+        return helperActivatedFlag
+    }
 
     static var lastHelperToken: String {
         get { UserDefaults.standard.string(forKey: helperTokenDefaultsKey) ?? "" }
         set {
             if newValue.isEmpty {
                 UserDefaults.standard.removeObject(forKey: helperTokenDefaultsKey)
+                tokenLock.lock()
+                helperActivatedFlag = false
+                tokenLock.unlock()
             } else {
                 UserDefaults.standard.set(newValue, forKey: helperTokenDefaultsKey)
             }
@@ -232,6 +242,9 @@ enum Hotd0g {
         let combined = tokens.joined(separator: "\n")
         if !combined.isEmpty {
             lastHelperToken = combined
+            tokenLock.lock()
+            helperActivatedFlag = true
+            tokenLock.unlock()
         }
         return HelperActivationResult(tokens: tokens, paths: paths, errors: errors)
     }
