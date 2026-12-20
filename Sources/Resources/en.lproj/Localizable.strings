@@ -525,3 +525,9 @@
 "Label text (empty to hide)" = "Label text (empty to hide)";
 "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry." = "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry.";
 "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device." = "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device.";
+
+/* Software Update */
+"Software Update" = "Software Update";
+"Block OTA software updates" = "Block OTA software updates";
+"Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reboot or respring after applying." = "Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reboot or respring after applying.";
+"Could not load the selected image." = "Could not load the selected image.";

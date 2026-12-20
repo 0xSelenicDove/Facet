@@ -527,3 +527,9 @@
 "Label text (empty to hide)" = "標籤文字（留空隱藏）";
 "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry." = "覆蓋狀態列裡顯示的電信業者名稱與 SIM 卡標籤（如 [H]），標籤留空即可隱藏。iOS 27+ 開啟某張卡的覆蓋會整條替換該卡的行動網路項目。";
 "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device." = "覆蓋狀態列裡顯示的電信業者名稱與 SIM 卡標籤（如 [H]），標籤留空即可隱藏。副卡只在雙卡裝置上顯示。";
+
+/* Software Update */
+"Software Update" = "軟體更新";
+"Block OTA software updates" = "封鎖系統 OTA 更新";
+"Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reboot or respring after applying." = "將軟體更新偏好設定中的 SUQueryCustomerBuilds 設為 NO，輕量封鎖系統 OTA 更新（不影響電腦 Finder/iTunes 刷機）。套用後請註銷或重新開機生效。";
+"Could not load the selected image." = "無法載入所選圖片。";

@@ -255,7 +255,7 @@ final class IconThemeStore {
             "IconIsPrecomposed": true,
             "IconIsScreenShotBased": false,
             "RemovalDisallowed": false,
-            "URL": "https://facet.local",
+            "URL": "",
         ]
         guard let infoData = try? PropertyListSerialization.data(fromPropertyList: info, format: .binary, options: 0) else {
             throw IconThemeError.io("could not encode WebClip Info.plist")

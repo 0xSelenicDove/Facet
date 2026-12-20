@@ -189,20 +189,26 @@ struct CardDetailView: View {
         .onChange(of: pickerItem) { item in
             guard let item else { return }
             Task {
+                defer { pickerItem = nil }
                 if let data = try? await item.loadTransferable(type: Data.self),
                    let image = UIImage(data: data) {
+                    // Let PhotosPicker finish dismissing on iOS 16 before presenting the crop sheet.
+                    try? await Task.sleep(nanoseconds: 150_000_000)
                     pickedImage = IdentifiableImage(image: image)
-                }
-                pickerItem = nil
-            }
-        }
-        .sheet(item: $pickedImage) { payload in
-            if let card {
-                SkinPreviewSheet(card: card, image: payload.image) { png in
-                    Task { await model.apply(pngData: png, to: card) }
+                } else {
+                    model.alertMessage = L("Could not load the selected image.")
                 }
             }
         }
+        .background(
+            Color.clear.sheet(item: $pickedImage) { payload in
+                if let card {
+                    SkinPreviewSheet(card: card, image: payload.image) { png in
+                        Task { await model.apply(pngData: png, to: card) }
+                    }
+                }
+            }
+        )
         .alert(L("Restore this backup?"), isPresented: Binding(
             get: { pendingRestore != nil },
             set: { if !$0 { pendingRestore = nil } }

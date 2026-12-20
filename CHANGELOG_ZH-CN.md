@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [0.2.6] - 2026-12-21
+
+### 新增
+
+- **屏蔽系统 OTA 更新**（系统调整 → 系统更新）：通过 `hotd0g` 将 `com.apple.softwareupdateservicesd` 与 `com.apple.MobileSoftwareUpdate` 中的 `SUQueryCustomerBuilds` 设为 `NO`（不影响电脑刷机），支持原目录快照备份与一键还原。
+- **状态栏主 / 副卡 SIM 徽章文字**（#30，解决 #68）：支持自定义或留空隐藏主副卡徽章文字，兼容 iOS 16–26 与 iOS 27+。
+- **AI 整理桌面高级 API 设置**（#76）：支持自定义请求头（兼容 OpenCode）、超时时间、流式开关、`temperature` / `top_p` / `max_tokens`、模型列表路径及追加请求体 JSON。
+- **备份列表显示卡面缩略图**（#82）：在备份页直接展示下采样后的钱包卡面缩略图。
+
+### 修复
+
+- **修复 iOS 17 / 18 上授权 Library 报 `NSFileProviderErrorDomain -1005`**（#66、#69、#81）：LocalStorage `fid=` 路由失败时自动回退至 PhotosFileProvider 路径穿越路由。
+- **修复自定义图标打开 Safari / 浏览器或带内置浏览器的 App 时跳转 `facet.local`**（#64、#70、#78）：移除生成的 WebClip `Info.plist` 中的虚拟域名 `https://facet.local`。
+- **修复 iOS 16 上钱包卡面选图后不弹出裁剪预览页**（#73）：分离 `.sheet` 与 `.photosPicker` 挂载视图并补充图片加载失败提示。
+- **修复 AI 整理桌面与备份页稳定性问题**（#50、#72）：修复自定义提示词提交与输入法候选词冲突、开启包含文件夹应用时遗漏文件夹内 App、以及备份页无限重载耗尽沙盒扩展配额的问题。
+- **更新支持范围说明**（#59，解决 #55）：确认支持 iOS 27.3 正式版（`iOS 16.0 – 27.3`）。
+
 ## [0.2.5] - 2026-12-16
 
 ### 优化

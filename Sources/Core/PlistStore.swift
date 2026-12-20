@@ -14,6 +14,8 @@ enum PlistDomain: String, CaseIterable {
     case pasteboard = "com.apple.Pasteboard"
     case accessibility = "com.apple.Accessibility"
     case safari = "com.apple.mobilesafari"
+    case softwareUpdateServices = "com.apple.softwareupdateservicesd"
+    case mobileSoftwareUpdate = "com.apple.MobileSoftwareUpdate"
 
     var fileName: String { rawValue + ".plist" }
 }

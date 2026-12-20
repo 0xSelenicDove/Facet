@@ -2,6 +2,23 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [0.2.6] - 2026-12-21
+
+### Added
+
+- **Block OTA software updates** (System Tweaks → Software Update): sets `SUQueryCustomerBuilds = NO` in `com.apple.softwareupdateservicesd` and `com.apple.MobileSoftwareUpdate` via `hotd0g`, with in-place backup and one-tap restore.
+- **Status Bar SIM badge labels** (#30, closes #68): customize or hide the primary / secondary SIM badge text alongside carrier names on both iOS 16–26 and iOS 27+.
+- **AI Home Organizer advanced API settings** (#76): configure custom HTTP headers (OpenCode compatible), timeout, streaming toggle, `temperature`, `top_p`, `max_tokens`, models path, and extra request body JSON.
+- **Backup list card artwork thumbnails** (#82): displays downsampled card artwork previews in the Backups tab.
+
+### Fixed
+
+- **iOS 17 / 18 `NSFileProviderErrorDomain -1005` on Library grants** (#66, #69, #81): falls back to the PhotosFileProvider traversal route when LocalStorage `fid=` fails.
+- **Custom icons opening `facet.local` in browsers / apps with built-in browsers** (#64, #70, #78): cleared the dummy `https://facet.local` URL in generated WebClip `Info.plist` files.
+- **iOS 16 Wallet card photo picker not presenting crop sheet** (#73): isolated the `.sheet` modifier from `.photosPicker` and added an error alert on load failure.
+- **AI Home Organizer & Backups stability** (#50, #72): fixed custom prompt submission / IME handling, fixed dropping apps inside existing folders when folder inclusion is enabled, and fixed the Backups tab reload loop exhausting sandbox extensions.
+- **Compatibility docs** (#59, closes #55): listed public iOS 27.3 release as supported (`iOS 16.0 – 27.3`).
+
 ## [0.2.5] - 2026-12-16
 
 ### Improved

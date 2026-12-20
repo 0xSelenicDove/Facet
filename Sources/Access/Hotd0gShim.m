@@ -1050,6 +1050,18 @@ NSDictionary *hd_grant_path(NSString *path) {
             L(@"grant %@ failed (%@), falling back to Library", canonical, grant[@"detail"]);
             grant = hd_fid_grant(@"/private/var/mobile/Library");
         }
+        // On iOS 17/18, LocalStorage fid= grants for Library can fail with
+        // NSFileProviderErrorDomain -1005; fall back to the Photos traversal route.
+        if (![grant[@"ok"] boolValue] && !ConnectionLost()) {
+            L(@"grant %@ via LocalStorage failed (%@), falling back to Photos traversal",
+              canonical, grant[@"detail"] ?: @"?");
+            NSDictionary *photosGrant = hd_photos_grant(canonical);
+            if (![photosGrant[@"ok"] boolValue] && !ConnectionLost() &&
+                ![canonical isEqualToString:@"/private/var/mobile/Library"]) {
+                photosGrant = hd_photos_grant(@"/private/var/mobile/Library");
+            }
+            if ([photosGrant[@"ok"] boolValue]) return photosGrant;
+        }
         return grant;
     }
     if ([canonical isEqualToString:@"/private/var/mobile/Media"] ||

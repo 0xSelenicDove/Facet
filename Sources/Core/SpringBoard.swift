@@ -29,6 +29,8 @@ struct SBTweak: Identifiable {
     var onValue: Any? = nil
     /// Companion boolean keys in the same domain toggled alongside `key`.
     var companionKeys: [String] = []
+    /// Additional domains that receive the same `key` / `onValue` alongside `domain`.
+    var companionDomains: [PlistDomain] = []
     /// Minimum iOS major version required to show this tweak.
     var minOSMajor: Int? = nil
     /// Hide on newer iPhone hardware majors that already ship this feature natively
@@ -63,6 +65,7 @@ private enum DeviceFilter {
 
 enum SBCatalog {
     static let groups: [String] = [
+        "Software Update",
         "Dynamic Island", "Lock Screen", "Power", "Date & Time", "Status Bar",
         "Display", "Safari", "Clipboard", "Accessibility",
         "Camera", "Camera Features",
@@ -70,6 +73,12 @@ enum SBCatalog {
     ]
 
     static let tweaks: [SBTweak] = [
+        // Software Update (hotd0g preference layer)
+        SBTweak(key: "SUQueryCustomerBuilds", domain: .softwareUpdateServices, group: "Software Update",
+                titleKey: "Block OTA software updates",
+                detailKey: "Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reboot or respring after applying.",
+                onValue: false,
+                companionDomains: [.mobileSoftwareUpdate]),
         // Dynamic Island
         SBTweak(key: "SBAlwaysShowSystemApertureInSnapshots", domain: .springboard, group: "Dynamic Island",
                 titleKey: "Show Dynamic Island in screenshots",
@@ -324,22 +333,28 @@ final class SpringBoardModel: ObservableObject {
     func load() async {
         guard !loaded else { return }
         let store = PlistStore.shared
-        let activeDomains = Array(Set(SBCatalog.availableTweaks.map(\.domain)))
+        let allTweaks = SBCatalog.availableTweaks
+        let activeDomains = Array(Set(allTweaks.flatMap { [$0.domain] + $0.companionDomains }))
         let snapshot: [String: Bool] = await Task.detached {
-            var result: [String: Bool] = [:]
+            var dicts: [PlistDomain: [String: Any]] = [:]
             for domain in activeDomains {
-                let dict = store.dictionary(for: domain)
-                for tweak in SBCatalog.tweaks(for: domain) {
-                    if let expectedBool = tweak.onValue as? Bool {
-                        result[tweak.key] = (dict[tweak.key] as? Bool) == expectedBool
-                    } else if tweak.onValue is Int {
-                        result[tweak.key] = ((dict[tweak.key] as? Int) ?? 0) != 0
-                    } else if tweak.onValue != nil {
-                        result[tweak.key] = dict[tweak.key] != nil
-                    } else {
-                        result[tweak.key] = (dict[tweak.key] as? Bool) ?? false
-                    }
+                dicts[domain] = store.dictionary(for: domain)
+            }
+            func matches(_ tweak: SBTweak, in dict: [String: Any]) -> Bool {
+                if let expectedBool = tweak.onValue as? Bool {
+                    return (dict[tweak.key] as? Bool) == expectedBool
+                } else if tweak.onValue is Int {
+                    return ((dict[tweak.key] as? Int) ?? 0) != 0
+                } else if tweak.onValue != nil {
+                    return dict[tweak.key] != nil
+                } else {
+                    return (dict[tweak.key] as? Bool) ?? false
                 }
+            }
+            var result: [String: Bool] = [:]
+            for tweak in allTweaks {
+                let domainsToCheck = [tweak.domain] + tweak.companionDomains
+                result[tweak.key] = domainsToCheck.allSatisfy { matches(tweak, in: dicts[$0] ?? [:]) }
             }
             return result
         }.value
@@ -363,9 +378,11 @@ final class SpringBoardModel: ObservableObject {
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var usedFallback = false
-                for domain in targetDomains {
-                    var changes: [String: Any?] = [:]
-                    for tweak in SBCatalog.tweaks(for: domain) where desired[tweak.key] != base[tweak.key] {
+                var perDomainChanges: [PlistDomain: [String: Any?]] = [:]
+                for tweak in SBCatalog.availableTweaks(for: domains) where desired[tweak.key] != base[tweak.key] {
+                    let writeDomains = ([tweak.domain] + tweak.companionDomains).filter { domains.contains($0) }
+                    for domain in writeDomains {
+                        var changes = perDomainChanges[domain] ?? [:]
                         // updateValue keeps an explicit nil in the dictionary; a
                         // plain subscript assignment of nil would drop the key.
                         if desired[tweak.key] == true {
@@ -379,8 +396,11 @@ final class SpringBoardModel: ObservableObject {
                                 changes.updateValue(Optional<Any>.none, forKey: extra)
                             }
                         }
+                        perDomainChanges[domain] = changes
                     }
-                    if !changes.isEmpty {
+                }
+                for domain in targetDomains {
+                    if let changes = perDomainChanges[domain], !changes.isEmpty {
                         if try store.write(domain, changes: changes, log: { collector.add($0) }) {
                             usedFallback = true
                         }
