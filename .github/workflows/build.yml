@@ -41,6 +41,11 @@ jobs:
       - name: Install ldid
         run: brew install ldid
 
+      - name: Run isolated regression checks
+        run: |
+          bash scripts/test-status-bar.sh
+          bash scripts/test-organizer-prompt.sh
+
       - name: Build IPA
         id: build
         run: |

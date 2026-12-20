@@ -347,6 +347,32 @@ final class CardStore {
         return small.jpegData(compressionQuality: 0.8)
     }
 
+    /// Reads the full backed-up artwork for the preview sheet via Hotd0g.
+    func backupArtwork(_ entry: BackupEntry) -> Data? {
+        guard !entry.id.contains("/"), entry.id != ".", entry.id != ".." else {
+            return nil
+        }
+        migrateLegacyBackupsIfNeeded()
+        let dirPath = backupsDirectory.appendingPathComponent(entry.id).path
+        guard let data = (try? Hotd0g.readOptional(dirPath + "/manifest.json")) ?? nil,
+              let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data),
+              manifest.id == entry.id, manifest.cardID == entry.cardID else {
+            return nil
+        }
+        let skins = manifest.entries.filter { $0.kind == "skin" && $0.existed }
+        let names = Self.artNames + skins.map(\.target)
+        for name in names where !name.contains("/") && Self.artKind(for: name) != nil {
+            guard let item = skins.first(where: { $0.target == name }),
+                  let stored = item.storage, stored == "skin__" + name else {
+                continue
+            }
+            if let bytes = (try? Hotd0g.readOptional(dirPath + "/files/" + stored)) ?? nil, !bytes.isEmpty {
+                return bytes
+            }
+        }
+        return nil
+    }
+
     @discardableResult
     func restore(backupID: String, log: @escaping (String) -> Void) throws -> Int {
         let root = try acquire()
