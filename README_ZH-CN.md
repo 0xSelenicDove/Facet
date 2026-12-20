@@ -37,6 +37,15 @@
 | 刷新 SpringBoard | 内置 NeoSpring 刷新 |
 | 诊断与多语言 | 内置运行日志；支持英文、简体中文、繁体中文 |
 
+### 全开关操作与生效验证指引（PDF 手册）
+
+基于 iOS 27.3 零售版系统二进制逐项反汇编核验的 **23 页完整操作手册**，覆盖 **5 大模块共 76 项开关**（隔空投送、Apple Watch 跨版配对、液态玻璃定制、系统调整、原生相机隐藏功能）：
+
+- **简体中文 PDF**：[`docs/Facet_Switches_Verification_Guide_ZH.pdf`](docs/Facet_Switches_Verification_Guide_ZH.pdf)（[Release 直链下载](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_ZH.pdf)）
+- **English PDF**：[`docs/Facet_Switches_Verification_Guide_EN.pdf`](docs/Facet_Switches_Verification_Guide_EN.pdf)（[Release 直链下载](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_EN.pdf)）
+
+逐项说明生效动作（刷新 SpringBoard / 后台划掉目标 App 重开 / 即时 Darwin 通知 / 重新配对）、前置条件（如去透明玻璃底影需先将桌面切至「透明 Clear」图标模式、相机 5 项子参数需先开「取景框专业参数指示器」总开关、单击状态栏开控制中心需避开正中灵动岛黑药丸点左右两侧状态栏）、零售版可用性与内部诊断门控标注，以及肉眼确认生效的具体判据。
+
 ### 锁屏密码主题（Passcode Theme）
 
 打开「锁屏密码主题」。该工具使用与 Facet 其他工具一致的原生 Form 分组与操作行，支持简体中文、繁体中文与英文。

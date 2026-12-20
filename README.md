@@ -37,6 +37,15 @@ An iOS customization utility for Wallet card artwork, custom app icons, app badg
 | Refresh SpringBoard | Built-in NeoSpring respring |
 | Diagnostics & Languages | Built-in log viewer; English, Simplified Chinese, Traditional Chinese |
 
+### Switch Operation & Verification Guide (PDF)
+
+Complete 23-page reference manual covering **all 76 switches across 5 modules** (AirDrop, Watch Pairing, Liquid Glass, System Tweaks, and Camera), verified against retail iOS 27.3 system binaries:
+
+- **English PDF**: [`docs/Facet_Switches_Verification_Guide_EN.pdf`](docs/Facet_Switches_Verification_Guide_EN.pdf) ([Release Download](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_EN.pdf))
+- **简体中文 PDF**: [`docs/Facet_Switches_Verification_Guide_ZH.pdf`](docs/Facet_Switches_Verification_Guide_ZH.pdf) ([Release Download](https://github.com/huami1314/Facet/releases/download/v0.2.6/Facet_Switches_Verification_Guide_ZH.pdf))
+
+Includes per-switch activation methods (`Refresh SpringBoard` / force-quit & reopen target app / instant Darwin notification / Watch re-pair), prerequisite checklists (e.g. switching Home Screen icons to **Clear** mode to verify shadow removal, enabling Camera **Viewfinder pro indicators** before sub-indicators, avoiding the center Dynamic Island pill when single-tapping the status bar for Control Center), retail vs. internal-gated flags, and step-by-step confirmation criteria.
+
 ### Passcode Theme
 
 Open **Tools → Passcode Theme**. This tool uses the same native Form sections and action rows as the other Facet tools.
