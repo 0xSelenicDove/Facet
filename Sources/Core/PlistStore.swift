@@ -5,6 +5,7 @@
 //  domain with a backup: other settings may have changed in the meantime.
 
 import Foundation
+import Darwin
 
 enum PlistActivation: Hashable {
     case immediate
@@ -79,6 +80,29 @@ final class PlistStore {
     let accessMethod = "hotd0g · Library/Preferences"
     private let recordKey = "Facet.prefs.written.v1"
     private let inPlaceBackupDir = "/private/var/mobile/Library/SpringBoard/.facet-prefs"
+
+    private typealias CFPreferencesFlushFn = @convention(c) (CFString, CFString) -> Void
+
+    private static let cfPrefsFlushFn: CFPreferencesFlushFn? = {
+        let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
+        guard let sym = dlsym(rtldDefault, "_CFPreferencesFlushCachesForIdentifier") else {
+            return nil
+        }
+        return unsafeBitCast(sym, to: CFPreferencesFlushFn.self)
+    }()
+
+    /// Forces `cfprefsd` (`handleFlushSourceForDomainMessage:`, XPC op 4 — unguarded
+    /// for all sandboxed clients) to synchronously flush any pending dirty changes to
+    /// disk, clear its in-memory `_plist` cache and cached fd, and bump the domain's
+    /// shared-memory generation counter so running processes reload from disk.
+    func flushPreferencesDaemon(for domain: PlistDomain) {
+        guard let flush = Self.cfPrefsFlushFn else { return }
+        if domain == .globalPreferences {
+            flush(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser)
+        } else {
+            flush(domain.rawValue as CFString, kCFPreferencesCurrentUser)
+        }
+    }
 
     // MARK: - Keys Facet has written (for restore)
 
@@ -176,6 +200,7 @@ final class PlistStore {
 
     private func readDiskDictionary(_ domain: PlistDomain) -> [String: Any]? {
         guard (try? Hotd0g.grant("/private/var/mobile/Library")) != nil else { return nil }
+        flushPreferencesDaemon(for: domain)
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         guard let data = FileManager.default.contents(atPath: path),
               let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
@@ -223,6 +248,9 @@ final class PlistStore {
         }
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         let url = URL(fileURLWithPath: path)
+        // Flush cfprefsd before reading so any pending dirty keys in memory are
+        // committed to disk first and cfprefsd drops its cached _plist / fd.
+        flushPreferencesDaemon(for: domain)
         let existing = try Hotd0g.readOptional(path) ?? (try StoredFile.readIfPresent(url))
         var dict = try existing.map { try StoredFile.dictionary($0, at: url) } ?? [:]
         if captureOriginals {
@@ -245,9 +273,20 @@ final class PlistStore {
         } catch {
             throw PlistStoreError.io("\(domain.fileName) write/verify failed: \(error.localizedDescription)")
         }
+        // Flush cfprefsd again after the verified disk write to clear any race-read
+        // cache and increment the domain's shmem generation counter.
+        flushPreferencesDaemon(for: domain)
+        if domain == .globalPreferences, let probeKey = changes.keys.first {
+            _ = CFPreferencesCopyValue(
+                probeKey as CFString,
+                kCFPreferencesAnyApplication,
+                kCFPreferencesCurrentUser,
+                kCFPreferencesAnyHost
+            )
+        }
         postDarwinNotifications(for: domain)
-        FacetLog.shared.append("[prefs] wrote + verified \(changes.count) key(s) in \(domain.fileName)")
-        log("wrote + verified \(changes.count) key(s) in \(domain.fileName)")
+        FacetLog.shared.append("[prefs] wrote + verified + synced cfprefsd for \(changes.count) key(s) in \(domain.fileName)")
+        log("wrote + verified + synced cfprefsd (\(changes.count) key(s)) in \(domain.fileName)")
     }
 
     // MARK: - Restore

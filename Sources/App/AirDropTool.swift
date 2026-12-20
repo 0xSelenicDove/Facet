@@ -217,6 +217,11 @@ struct AirDropTool: View {
             }
         }
         .task { await model.load() }
+        .safeAreaInset(edge: .bottom) {
+            PendingApplyBar(isVisible: model.isDirty && !model.busy) {
+                Task { await model.apply() }
+            }
+        }
         .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
         .animation(.easeInOut(duration: 0.18), value: model.busy)
         .alert(Brand.name, isPresented: Binding(

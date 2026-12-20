@@ -298,10 +298,10 @@ enum SBCatalog {
     ]
 
     /// On iOS 27+, `/private/var/mobile/Library/Preferences/com.apple.springboard.plist`
-    /// is unwritable from a sandboxed app and SpringBoard does not pick up its keys
-    /// from `.GlobalPreferences.plist`. Show only `.GlobalPreferences` tweaks on iOS 27+.
+    /// is unwritable from a sandboxed app (though writable under TrollStore).
     static var springboardDomainWritable: Bool {
-        !ProcessInfo.processInfo.isOperatingSystemAtLeast(
+        if Hotd0g.isUnsandboxed { return true }
+        return !ProcessInfo.processInfo.isOperatingSystemAtLeast(
             OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
     }
 
@@ -443,6 +443,9 @@ final class SpringBoardModel: ObservableObject {
                         _ = try store.write(domain, changes: changes, log: { collector.add($0) })
                         writtenDomains.insert(domain)
                     }
+                }
+                if writtenDomains.contains(.globalPreferences) {
+                    store.flushPreferencesDaemon(for: .springboard)
                 }
                 return .success(writtenDomains)
             } catch {

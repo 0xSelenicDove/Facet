@@ -190,6 +190,8 @@ final class LiquidGlassModel: ObservableObject {
                 }
                 if !sbChanges.isEmpty {
                     _ = try store.write(.springboard, changes: sbChanges, log: { collector.add($0) })
+                } else if !globalChanges.isEmpty {
+                    store.flushPreferencesDaemon(for: .springboard)
                 }
                 return .success(())
             } catch {
@@ -230,6 +232,14 @@ final class LiquidGlassModel: ObservableObject {
                 reset.updateValue(nil, forKey: Self.specularOpacityKey)
                 reset.updateValue(nil, forKey: Self.borderOpacityKey)
                 _ = try store.write(.globalPreferences, changes: reset, log: { collector.add($0) })
+                if SBCatalog.springboardDomainWritable {
+                    let sbReset = reset.filter { $0.key.hasPrefix("SB") }
+                    if !sbReset.isEmpty {
+                        _ = try? store.write(.springboard, changes: sbReset, log: { collector.add($0) })
+                    }
+                } else {
+                    store.flushPreferencesDaemon(for: .springboard)
+                }
                 return .success(())
             } catch {
                 collector.add("[Err] \(error.localizedDescription)")
@@ -368,6 +378,11 @@ struct LiquidGlassTool: View {
             }
         }
         .task { await model.load() }
+        .safeAreaInset(edge: .bottom) {
+            PendingApplyBar(isVisible: model.isDirty && !model.busy) {
+                Task { await model.apply() }
+            }
+        }
         .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
         .animation(.easeInOut(duration: 0.18), value: model.busy)
         .alert(Brand.name, isPresented: Binding(
