@@ -352,7 +352,7 @@ final class CardStore {
         guard !entry.id.contains("/"), entry.id != ".", entry.id != ".." else {
             return nil
         }
-        migrateLegacyBackupsIfNeeded()
+        _ = try? acquire()
         let dirPath = backupsDirectory.appendingPathComponent(entry.id).path
         guard let data = (try? Hotd0g.readOptional(dirPath + "/manifest.json")) ?? nil,
               let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data),

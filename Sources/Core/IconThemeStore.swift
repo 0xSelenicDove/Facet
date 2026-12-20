@@ -629,7 +629,7 @@ final class IconThemeModel: ObservableObject {
         }
     }
 
-    func restoreAll(originalLayout: Bool) async {
+    func restoreAll(originalLayout: Bool = true) async {
         guard !busy else { return }
         busy = true
         busyTitle = L("Restoring…")

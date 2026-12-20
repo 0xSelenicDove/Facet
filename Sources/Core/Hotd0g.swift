@@ -36,6 +36,18 @@ enum Hotd0gError: LocalizedError {
 }
 
 enum Hotd0g {
+    // The Objective-C transport has one pending XPC reply/error slot. All
+    // features share it, so a per-feature lock cannot prevent overlapping calls.
+    // Recursive locking keeps grant + create/remove sequences together when
+    // they call another wrapper method on the same worker thread.
+    private static let transportLock = NSRecursiveLock()
+
+    private static func withTransportLock<T>(_ operation: () throws -> T) rethrows -> T {
+        transportLock.lock()
+        defer { transportLock.unlock() }
+        return try operation()
+    }
+
     // MARK: - Dictionary helpers
 
     private static func dict(_ value: Any?) -> [String: Any] {
@@ -217,7 +229,7 @@ enum Hotd0g {
         for root in helperRoots {
             var resolved = normalizePath(root)
             if !hasTokenCoverage(for: root) {
-                let grant = dict(hd_grant_path(root))
+                let grant = withTransportLock { dict(hd_grant_path(root)) }
                 guard grant["ok"] as? Bool == true else {
                     let detail = grant["detail"] as? String ?? "unknown"
                     errors.append(root + ": " + detail)
@@ -253,8 +265,8 @@ enum Hotd0g {
 
     @discardableResult
     static func connect() -> Bool {
-        if !activeTokenPaths.isEmpty { return true }
-        return dict(hd_connect())["ok"] as? Bool == true
+        if isUnsandboxed || !activeTokenPaths.isEmpty { return true }
+        return withTransportLock { dict(hd_connect())["ok"] as? Bool == true }
     }
 
     /// True when the binary carries the TrollStore no-sandbox entitlement, so
@@ -270,7 +282,7 @@ enum Hotd0g {
     static func grant(_ path: String) throws {
         if isUnsandboxed { return }
         if hasTokenCoverage(for: path) { return }
-        try check(dict(hd_grant_path(path)))
+        try withTransportLock { try check(dict(hd_grant_path(path))) }
     }
 
     // MARK: - File I/O
@@ -298,11 +310,13 @@ enum Hotd0g {
             }
             return out
         }
-        let result = dict(hd_read_file(path))
-        if result["ok"] as? Bool == true { return result["data"] as? Data ?? Data() }
-        if (result["errnoValue"] as? NSNumber)?.int32Value == ENOENT { return nil }
-        try check(result)
-        return nil
+        return try withTransportLock {
+            let result = dict(hd_read_file(path))
+            if result["ok"] as? Bool == true { return result["data"] as? Data ?? Data() }
+            if (result["errnoValue"] as? NSNumber)?.int32Value == ENOENT { return nil }
+            try check(result)
+            return nil
+        }
     }
 
     /// Writes in place. The file must already exist (open without O_CREAT).
@@ -328,16 +342,18 @@ enum Hotd0g {
             if !ok { throw Hotd0gError.io(String(cString: strerror(errno)) + " (write)") }
             return
         }
-        try check(dict(hd_write_file(path, data)))
+        try withTransportLock { try check(dict(hd_write_file(path, data))) }
     }
 
     /// Writes, creating the file if needed: grant the parent directory, then
     /// open with O_CREAT. The consumed sandbox extension is process-wide, so the
     /// Darwin open here sees the same access the shim's own writes do.
     static func writeCreating(_ path: String, _ data: Data) throws {
-        let dir = (path as NSString).deletingLastPathComponent
-        try grant(dir)
-        try openWriteCreate(path, data, regrantDir: dir)
+        try withTransportLock {
+            let dir = (path as NSString).deletingLastPathComponent
+            try grant(dir)
+            try openWriteCreate(path, data, regrantDir: dir)
+        }
     }
 
     private static func openWriteCreate(_ path: String, _ data: Data, regrantDir dir: String) throws {
@@ -367,10 +383,12 @@ enum Hotd0g {
 
     /// Removes a file after granting its parent directory.
     static func remove(_ path: String) throws {
-        let dir = (path as NSString).deletingLastPathComponent
-        try grant(dir)
-        if unlink(path) != 0, errno != ENOENT {
-            throw Hotd0gError.io(String(cString: strerror(errno)) + " (unlink)")
+        try withTransportLock {
+            let dir = (path as NSString).deletingLastPathComponent
+            try grant(dir)
+            if unlink(path) != 0, errno != ENOENT {
+                throw Hotd0gError.io(String(cString: strerror(errno)) + " (unlink)")
+            }
         }
     }
 
@@ -475,35 +493,44 @@ enum Hotd0g {
     // MARK: - Immutable flag
 
     static func isLocked(_ path: String) -> Bool? {
-        let result = dict(hd_file_flags(path))
-        guard result["ok"] as? Bool == true else { return nil }
-        return (result["locked"] as? NSNumber)?.boolValue
+        withTransportLock {
+            let result = dict(hd_file_flags(path))
+            guard result["ok"] as? Bool == true else { return nil }
+            return (result["locked"] as? NSNumber)?.boolValue
+        }
     }
 
     static func setLocked(_ path: String, _ locked: Bool) throws {
-        try check(dict(hd_set_file_locked(path, locked)))
+        try withTransportLock { try check(dict(hd_set_file_locked(path, locked))) }
     }
 
     // MARK: - Diagnostics / logging
 
     static func signingSummary() -> String {
-        dict(hd_signing_info())["summary"] as? String ?? "unknown"
+        withTransportLock { dict(hd_signing_info())["summary"] as? String ?? "unknown" }
     }
 
     /// True when the signature's application-identifier belongs to another app.
     /// siriactionsd refuses such clients with 4097 on the first message, which
     /// looks like a permission bug but is really a signing-profile mismatch.
     static func bundleMismatch() -> Bool {
-        (dict(hd_signing_info())["bundleMismatch"] as? NSNumber)?.boolValue ?? false
+        withTransportLock {
+            (dict(hd_signing_info())["bundleMismatch"] as? NSNumber)?.boolValue ?? false
+        }
     }
 
     private static var loggerInstalled = false
     static func installLogger() {
-        guard !loggerInstalled else { return }
-        loggerInstalled = true
-        hd_set_logger { _, message in
-            guard let message else { return }
-            FacetLog.shared.append("[hotd0g] " + String(cString: message))
+        withTransportLock {
+            guard !loggerInstalled else { return }
+            loggerInstalled = true
+            hd_set_logger { _, message in
+                // The callback can arrive on an XPC thread while another thread
+                // holds transportLock. Keep logging independent of that lock;
+                // append enqueues its UI update without waiting for the main actor.
+                guard let message else { return }
+                FacetLog.shared.append("[hotd0g] " + String(cString: message))
+            }
         }
     }
 }

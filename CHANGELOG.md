@@ -7,6 +7,9 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 ### Added
 
 - **Block OTA software updates** (System Tweaks → Software Update): sets `SUQueryCustomerBuilds = NO` in `com.apple.softwareupdateservicesd` and `com.apple.MobileSoftwareUpdate` via `hotd0g`, with in-place backup and one-tap restore.
+- **Lock Screen Passcode Theme** (#23): import `.passthm` or ZIP archives containing `0–9` key artwork, preview all ten keys, automatically inspect `TelephonyUI` caches, apply at native dimensions with durable backups and readback verification, save themes locally, and restore original artwork.
+- **Wallet Card Face gallery, text overlay, bulk apply & skin packs** (#41): 50+ built-in card designs across 8 categories, optional custom text overlay in the crop sheet, apply one photo across all Wallet cards at once, and import/export `.json` skin packs.
+- **Batch PNG icon import, status bar presets & settings transfer** (#5): batch-import `bundleID.png` icon folders with auto-matched installed apps, icon restoration slot displacement tracking, status bar named presets, full settings/presets JSON export & import, and full-size backup card artwork preview.
 - **Status Bar SIM badge labels** (#30, closes #68): customize or hide the primary / secondary SIM badge text alongside carrier names on both iOS 16–26 and iOS 27+.
 - **AI Home Organizer advanced API settings** (#76): configure custom HTTP headers (OpenCode compatible), timeout, streaming toggle, `temperature`, `top_p`, `max_tokens`, models path, and extra request body JSON.
 - **Backup list card artwork thumbnails** (#82): displays downsampled card artwork previews in the Backups tab.

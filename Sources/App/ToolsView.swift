@@ -12,6 +12,10 @@ struct ToolsView: View {
     // Each section's rows, sorted by localized title length (short → long) at render time.
     private var systemTools: [ToolEntry] {
         ToolEntry.sortedByTitle([
+            ToolEntry(icon: "circle.grid.3x3.fill",
+                      title: L("Passcode Theme"),
+                      detail: L("Customize system passcode key artwork"),
+                      destination: AnyView(LockScreenTool(refreshSpringBoard: { model.respring() }))),
             ToolEntry(icon: "square.grid.2x2",
                       title: L("Custom App Icons"),
                       detail: L("Replace icons & auto-hide originals"),

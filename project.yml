@@ -16,6 +16,11 @@ settings:
     CLANG_ENABLE_OBJC_ARC: YES
     ENABLE_BITCODE: NO
 
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.21
+
 targets:
   Facet:
     type: application
@@ -25,6 +30,7 @@ targets:
         excludes:
           - Widgets/**
     dependencies:
+      - package: ZIPFoundation
       - target: FacetWidgets
         embed: true
     settings:

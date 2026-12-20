@@ -11,11 +11,14 @@
 		0645E321F39729A7387A989F /* CallToneTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */; };
 		0C449FC8106128791212CBC1 /* WalletCardTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901F6A907D613DE16D9E2276 /* WalletCardTool.swift */; };
 		0D224F802EA00510E5B62A29 /* CardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7B13505F2F47952CFA13D2 /* CardStore.swift */; };
+		1348779E043149E953A726F3 /* KeypadThemeImportSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EEE2BFD4EB7D3CBB2983E7B /* KeypadThemeImportSession.swift */; };
 		150A0666401C24DA131ED700 /* IconThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3563C1EE5E564BFBB502268E /* IconThemeStore.swift */; };
 		162D4DD89C11AAA36D479027 /* TemporaryExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5CE4760FCE12B3150EE74BE /* TemporaryExport.swift */; };
+		1865215DB88DF84E1ECCAB41 /* LockScreenDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE1081DA2419E7BD77AFE97 /* LockScreenDesign.swift */; };
 		18D14991A74833E2DBD49B8C /* Hotd0g.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */; };
 		1AD14646B3806056D6BE25FD /* StoredFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A901B6C8D5B4A624211500AA /* StoredFile.swift */; };
 		1F8C3A18251305F2B4047F62 /* HomeOrganizerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D031D140874981A3633F3C6 /* HomeOrganizerStore.swift */; };
+		234E82122F036C6E0C183A08 /* KeypadThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F699FB2C820B05E2DF1A15F3 /* KeypadThemeStore.swift */; };
 		2377B21F97627A5FE2D6038F /* PortableSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5537B772F49F6870B1C30809 /* PortableSettings.swift */; };
 		296489728F3CF7592698760E /* StatusBar.m in Sources */ = {isa = PBXBuildFile; fileRef = DE98B3D6F973884B75323BBF /* StatusBar.m */; };
 		2A70D9AA4FCA373B1F5531BF /* StatusPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD0328865BC739B445E593AD /* StatusPresets.swift */; };
@@ -39,10 +42,13 @@
 		59E373C5ADAAC8A373C25C38 /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C6EF8D3FCB244417293861E /* Hotd0gShim.m */; };
 		5BDABB6123F82D589814D421 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9D4428F6890FF02E2A89F88 /* RootView.swift */; };
 		5D60014EFD8537DE153068BF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 15F80643DE44F1C9E49E4C28 /* Localizable.strings */; };
+		60390E89CDC4B66AE07F152E /* PasscodeThemeErrorText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB3E29EF67E75F27BC80A31 /* PasscodeThemeErrorText.swift */; };
 		617FA485030F4D94CC33649E /* IconThemeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A4351731107830CE5A1F05 /* IconThemeTool.swift */; };
 		6CCB927DB4051290E9C7C9BF /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA7B7A57341DF27A1FAE321 /* AboutView.swift */; };
+		75BF8C13A5C3014A2697C6FE /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = DC84CFCD54CC1FE55559D50D /* ZIPFoundation */; };
 		79BC23848E6C08F6CDB998C8 /* CardExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = A251D103F57F0D81F802C58E /* CardExtras.swift */; };
 		7AAB66F9AC4BE9FB4946F95E /* AirBeepStartSilence.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8AC828EF10D52AC211E3E3E9 /* AirBeepStartSilence.m4a */; };
+		8174D40A66B0ADE1519255FE /* LockScreenTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 878A2226A45B91FAC22DD92C /* LockScreenTool.swift */; };
 		8293378A07EAA43AB1863767 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB932D92C6B23078511B896 /* ToolsView.swift */; };
 		82C96500CFF2709351008D58 /* AirBeepStopSilence.caf in Resources */ = {isa = PBXBuildFile; fileRef = 85882C1A422962AF8084EAA6 /* AirBeepStopSilence.caf */; };
 		93209CCBAD40CBDB3ED416FB /* FacetWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A30A753F0E7AD6D984F0188B /* FacetWidgets.swift */; };
@@ -103,9 +109,11 @@
 		32B5B91F013C23DF0B021F21 /* StatusBarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarStore.swift; sourceTree = "<group>"; };
 		3563C1EE5E564BFBB502268E /* IconThemeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconThemeStore.swift; sourceTree = "<group>"; };
 		37FDB6C2B1EA1F7905093A7B /* SettingsTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTransfer.swift; sourceTree = "<group>"; };
+		3DB3E29EF67E75F27BC80A31 /* PasscodeThemeErrorText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasscodeThemeErrorText.swift; sourceTree = "<group>"; };
 		46EAB6B5AE9ACBB39B983422 /* BackupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupsView.swift; sourceTree = "<group>"; };
 		4A9377ACC45F03603D45CD46 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallToneTool.swift; sourceTree = "<group>"; };
+		4EE1081DA2419E7BD77AFE97 /* LockScreenDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenDesign.swift; sourceTree = "<group>"; };
 		5478B82F918AB1F337BF7729 /* BinaryPlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryPlist.swift; sourceTree = "<group>"; };
 		5537B772F49F6870B1C30809 /* PortableSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableSettings.swift; sourceTree = "<group>"; };
 		5C6EF8D3FCB244417293861E /* Hotd0gShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Hotd0gShim.m; sourceTree = "<group>"; };
@@ -115,8 +123,10 @@
 		73D28630E1D6DECD785C8F68 /* StatusBarTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarTool.swift; sourceTree = "<group>"; };
 		74DEF956E01DAC6728F07149 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		7B6F39FD2ADF01F158159CAE /* CardFace-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CardFace-Bridging-Header.h"; sourceTree = "<group>"; };
+		7EEE2BFD4EB7D3CBB2983E7B /* KeypadThemeImportSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadThemeImportSession.swift; sourceTree = "<group>"; };
 		81CB7F68C0C94CA9DEEEE32B /* AirBeepStartSilence.caf */ = {isa = PBXFileReference; path = AirBeepStartSilence.caf; sourceTree = "<group>"; };
 		85882C1A422962AF8084EAA6 /* AirBeepStopSilence.caf */ = {isa = PBXFileReference; path = AirBeepStopSilence.caf; sourceTree = "<group>"; };
+		878A2226A45B91FAC22DD92C /* LockScreenTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenTool.swift; sourceTree = "<group>"; };
 		880676EBC374BDC3F1233565 /* HomeOrganizerTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOrganizerTool.swift; sourceTree = "<group>"; };
 		8AC828EF10D52AC211E3E3E9 /* AirBeepStartSilence.m4a */ = {isa = PBXFileReference; path = AirBeepStartSilence.m4a; sourceTree = "<group>"; };
 		901F6A907D613DE16D9E2276 /* WalletCardTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCardTool.swift; sourceTree = "<group>"; };
@@ -144,9 +154,21 @@
 		EF5C3BD88B2A762E11571EA2 /* IconLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconLayout.swift; sourceTree = "<group>"; };
 		F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFaceApp.swift; sourceTree = "<group>"; };
 		F21A8FED7F6C6299191096A3 /* IconBatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconBatchView.swift; sourceTree = "<group>"; };
+		F699FB2C820B05E2DF1A15F3 /* KeypadThemeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeypadThemeStore.swift; sourceTree = "<group>"; };
 		FD64E5DA07FA84543F797548 /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
 		FEC2057C991CB98B0D90EFBF /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		589C3787BFB2B70A6A3C344A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				75BF8C13A5C3014A2697C6FE /* ZIPFoundation in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0063F50625B8FC1330E8D831 /* Core */ = {
@@ -159,6 +181,10 @@
 				1E22F74BC6AD00DF4280A611 /* Hotd0g.swift */,
 				EF5C3BD88B2A762E11571EA2 /* IconLayout.swift */,
 				3563C1EE5E564BFBB502268E /* IconThemeStore.swift */,
+				7EEE2BFD4EB7D3CBB2983E7B /* KeypadThemeImportSession.swift */,
+				F699FB2C820B05E2DF1A15F3 /* KeypadThemeStore.swift */,
+				4EE1081DA2419E7BD77AFE97 /* LockScreenDesign.swift */,
+				3DB3E29EF67E75F27BC80A31 /* PasscodeThemeErrorText.swift */,
 				1BD7E05733642CF9D53C6AAC /* PlistStore.swift */,
 				5537B772F49F6870B1C30809 /* PortableSettings.swift */,
 				C685D06B7397B3980BE30198 /* Skins.swift */,
@@ -233,6 +259,7 @@
 				F21A8FED7F6C6299191096A3 /* IconBatchView.swift */,
 				11A4351731107830CE5A1F05 /* IconThemeTool.swift */,
 				FEC2057C991CB98B0D90EFBF /* LiquidGlass.swift */,
+				878A2226A45B91FAC22DD92C /* LockScreenTool.swift */,
 				B796EC12462A1529BB2971AB /* NeoSpringView.swift */,
 				C9D4428F6890FF02E2A89F88 /* RootView.swift */,
 				37FDB6C2B1EA1F7905093A7B /* SettingsTransfer.swift */,
@@ -308,6 +335,7 @@
 			buildPhases = (
 				330825BE49FC0BC64368D5FF /* Sources */,
 				28197F700256A5102D759BE7 /* Resources */,
+				589C3787BFB2B70A6A3C344A /* Frameworks */,
 				B4BED1A72BE435141F02AE59 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -317,6 +345,7 @@
 			);
 			name = Facet;
 			packageProductDependencies = (
+				DC84CFCD54CC1FE55559D50D /* ZIPFoundation */,
 			);
 			productName = Facet;
 			productReference = 973EC022838148FEC7718A70 /* Facet.app */;
@@ -352,6 +381,9 @@
 			);
 			mainGroup = EE29BE53BFE5BFE2252C03EF;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				FA293BDD311F1F77F78EF551 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B1D22D4C52782EC8D4C4FABF /* Products */;
 			projectDirPath = "";
@@ -412,8 +444,13 @@
 				FF55393C4C25CAF4390370B6 /* IconLayout.swift in Sources */,
 				150A0666401C24DA131ED700 /* IconThemeStore.swift in Sources */,
 				617FA485030F4D94CC33649E /* IconThemeTool.swift in Sources */,
+				1348779E043149E953A726F3 /* KeypadThemeImportSession.swift in Sources */,
+				234E82122F036C6E0C183A08 /* KeypadThemeStore.swift in Sources */,
 				3916EE7BC71CA1BF364E1E81 /* LiquidGlass.swift in Sources */,
+				1865215DB88DF84E1ECCAB41 /* LockScreenDesign.swift in Sources */,
+				8174D40A66B0ADE1519255FE /* LockScreenTool.swift in Sources */,
 				43345A762779060650005602 /* NeoSpringView.swift in Sources */,
+				60390E89CDC4B66AE07F152E /* PasscodeThemeErrorText.swift in Sources */,
 				B7881E8E635E897D1D715D1A /* PlistStore.swift in Sources */,
 				2377B21F97627A5FE2D6038F /* PortableSettings.swift in Sources */,
 				5BDABB6123F82D589814D421 /* RootView.swift in Sources */,
@@ -744,6 +781,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		FA293BDD311F1F77F78EF551 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.21;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		DC84CFCD54CC1FE55559D50D /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FA293BDD311F1F77F78EF551 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 656C45BF7AA2B61B18699ACB /* Project object */;
 }

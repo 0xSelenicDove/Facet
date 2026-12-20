@@ -100,7 +100,7 @@ struct BackupsView: View {
                         subtitle: sub.isEmpty ? nil : sub,
                         busy: iconTheme.busy
                     ) {
-                        Task { await iconTheme.restoreAll() }
+                        Task { await iconTheme.restoreAll(originalLayout: true) }
                     }
                 }
             }
