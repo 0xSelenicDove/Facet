@@ -6,6 +6,11 @@
 
 ### 新增
 
+- **隔空投送（AirDrop）永久「对所有人」**（首页 → 隔空投送）：通过 `com.apple.sharingd.plist` 的 `OverrideTimeLimitEveryoneMode` 解除 10 分钟后自动退回「仅限联系人」的限制（国行与外版全机型通用），支持同步切换为所有人接收与一键还原。
+- **Apple Watch 手表跨版本配对解锁**（首页 → 手表跨版配对）：双向写入 `NanoRegistry` 配对兼容参数（`maxPairingCompatibilityVersion`、`minPairingCompatibilityVersion`、`minPairingCompatibilityVersionWithChipID`、新挖掘的 `minQuickSwitchCompatibilityVersion` 及清空淘汰芯片黑名单），支持低系统 iPhone 免升级配对新款高版本 watchOS 手表，或在高系统 iOS 上重新配对停更老表（不覆盖已配对手表数据）。
+- **液态玻璃定制**（首页 → 液态玻璃定制）：带实时动态预览卡片，无需 KRW 直接通过 `.GlobalPreferences.plist` 定制——独家支持**按区域独立去亮边**（仅去 Dock 亮边 / 仅去文件夹亮边 / 仅去小组件亮边 / 全局去亮边）、去透明玻璃底层黑影、关闭 Dock 玻璃、桌面全扁平非玻璃图标、强制老旧 SDK 应用开启液态玻璃、**无视开发者 `Info.plist` 禁用强开液态玻璃（`IgnoreSolariumOptOut`）**，以及浮层高光与边框不透明度微调。
+- **CarPlay 车载壁纸替换**（首页 → CarPlay 壁纸）：自动定位 `com.apple.CarPlayWallpaper` 容器缓存，支持深色/浅色 `.cpbitmap` 壁纸预览、单槽位或一键批量替换全部深色/浅色壁纸、按原槽位精确分辨率原地写入及首次自动备份与还原。
+- **系统调整新增多项 iOS 27.0+ 二进制实锤开关**：单击状态栏直接打开控制中心、状态栏显示数字信号强度 RSSI（`dBm`）、无卡机永久屏蔽「未安装 SIM 卡」弹窗、强制所有 App 支持小窗与自由尺寸缩放、跳过解锁桌面图标飞入动画、关闭退后台多任务卡片截屏快照、关闭桌面视差动效、录屏/投屏时允许弹出通知横幅、抬腕唤醒震动反馈、解锁系统隐藏内部小组件。
 - **屏蔽系统 OTA 更新**（系统调整 → 系统更新）：通过 `hotd0g` 将 `com.apple.softwareupdateservicesd` 与 `com.apple.MobileSoftwareUpdate` 中的 `SUQueryCustomerBuilds` 设为 `NO`（不影响电脑刷机），支持原目录快照备份与一键还原。
 - **锁屏密码主题**（#23）：支持导入包含 `0–9` 按键图案的 `.passthm` 或 ZIP 主题包、十键网格预览、自动检查 `TelephonyUI` 系统缓存、按原生尺寸渲染写入并读回校验、本机主题库保存与原始图案一键还原。
 - **钱包卡面内置画廊、文字叠加、批量换卡面与皮肤包**（#41）：内置 8 大分类 50+ 款精美卡面画廊、裁剪预览页支持添加自定义文字叠加、一键将同一张图批量写入全部钱包卡片，以及 `.json` 皮肤包导入导出。

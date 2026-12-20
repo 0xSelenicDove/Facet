@@ -21,7 +21,11 @@
 
 | 分类 | 工具与选项 |
 | --- | --- |
-| 钱包卡面 | 扫描钱包卡片、二级详情页、交互式拖动与双指缩放裁剪（`1536×969`）、自动备份、历史备份与一键还原 |
+| 钱包卡面 | 扫描钱包卡片、二级详情页、交互式拖动与双指缩放裁剪（`1536×969`）、50+ 内置卡面画廊、文字叠加、一键批量换卡面、自动备份与一键还原 |
+| 隔空投送 | 解除「对所有人开放」10 分钟自动回退限制（国行与外版通用），支持一键切换所有人接收与还原 |
+| 手表跨版配对 | 双向解除 `NanoRegistry` 版本限制：低系统 iPhone 免升级配对高版本新表，或高系统复活停更老表 |
+| 液态玻璃定制 | 实时动态预览、Dock / 文件夹 / 小组件分区独立去亮边、去透明玻璃黑影、强制老旧或禁用液态玻璃的 App 开启液态玻璃、高光与边框微调 |
+| CarPlay 壁纸 | 预览并原地替换车载 CarPlay 深色与浅色 `.cpbitmap` 壁纸（支持单张或批量替换），首次自动备份与一键还原 |
 | 锁屏密码主题 | 导入 ZIP / `.passthm` 按键图案、预览十个数字、自动检查系统缓存、应用并校验备份、恢复已有图案，以及可选的 SpringBoard 刷新 |
 | 自定义应用图标 | 扫描桌面应用、正方形拖动缩放裁剪、自动隐藏原应用并原地替换、单条或一键还原原始布局 |
 | 应用红点角标 | 自定义任意 App 的桌面红点数字或文字，支持一键清除全部红点角标 |
@@ -84,3 +88,4 @@
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
 - [leminlimez — Nugget](https://github.com/leminlimez/Nugget)
+- [leminlimez — CarCanvas](https://github.com/leminlimez/CarCanvas)

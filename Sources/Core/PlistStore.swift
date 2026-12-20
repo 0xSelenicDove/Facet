@@ -9,6 +9,7 @@ import Foundation
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
     case globalPreferences = ".GlobalPreferences"
+    case uiKit = "com.apple.UIKit"
     case camera = "com.apple.camera"
     case coreAnimation = "com.apple.coreanimation"
     case pasteboard = "com.apple.Pasteboard"
@@ -16,6 +17,10 @@ enum PlistDomain: String, CaseIterable {
     case safari = "com.apple.mobilesafari"
     case softwareUpdateServices = "com.apple.softwareupdateservicesd"
     case mobileSoftwareUpdate = "com.apple.MobileSoftwareUpdate"
+    case sharingd = "com.apple.sharingd"
+    case nanoRegistry = "com.apple.NanoRegistry"
+    case coreMotion = "com.apple.coremotion"
+    case chronod = "com.apple.chronod"
 
     var fileName: String { rawValue + ".plist" }
 }
@@ -187,11 +192,15 @@ final class PlistStore {
             throw PlistStoreError.io("could not encode \(domain.fileName)")
         }
         do {
-            try data.write(to: url)
+            try Hotd0g.writeCreating(path, data)
         } catch {
-            throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
+            do {
+                try data.write(to: url)
+            } catch {
+                throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
+            }
         }
-        guard try Data(contentsOf: url) == data else {
+        guard (try? Hotd0g.readOptional(path)) == data || (try? Data(contentsOf: url)) == data else {
             throw PlistStoreError.io("verification failed: \(domain.fileName)")
         }
         FacetLog.shared.append("[prefs] wrote \(changes.count) key(s) directly to \(domain.fileName) — reboot required")

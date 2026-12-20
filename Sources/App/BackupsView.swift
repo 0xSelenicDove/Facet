@@ -40,6 +40,7 @@ struct BackupsView: View {
             || statusBar.hasBackup
             || springboard.hasBackup
             || tones.hasBackup
+            || CarPlayWallpaperStore.hasAnyBackup
     }
 
     var body: some View {
@@ -146,14 +147,58 @@ struct BackupsView: View {
                 }
             }
 
-            if springboard.hasBackup(for: [.springboard, .globalPreferences]) {
+            if springboard.hasBackup(for: [.sharingd]) {
+                Section(L("AirDrop")) {
+                    SystemBackupActionRow(
+                        title: L("Restore original AirDrop settings"),
+                        subtitle: formatDate(springboard.backupDate(for: [.sharingd])),
+                        busy: springboard.busy
+                    ) {
+                        Task { await springboard.restoreOriginal(domains: [.sharingd]) }
+                    }
+                }
+            }
+
+            if springboard.hasBackup(for: [.nanoRegistry]) {
+                Section(L("Watch Pairing")) {
+                    SystemBackupActionRow(
+                        title: L("Restore original Watch pairing settings"),
+                        subtitle: formatDate(springboard.backupDate(for: [.nanoRegistry])),
+                        busy: springboard.busy
+                    ) {
+                        Task { await springboard.restoreOriginal(domains: [.nanoRegistry]) }
+                    }
+                }
+            }
+
+            if CarPlayWallpaperStore.hasAnyBackup {
+                Section(L("CarPlay Wallpaper")) {
+                    SystemBackupActionRow(
+                        title: L("Restore all original CarPlay wallpapers"),
+                        subtitle: String(format: L("%d backed-up slots"), CarPlayWallpaperStore.backedUpCount),
+                        busy: false
+                    ) {
+                        Task.detached(priority: .userInitiated) {
+                            _ = try? CarPlayWallpaperStore.restoreAll { FacetLog.shared.append("[carplay] \($0)") }
+                            await MainActor.run { refreshTick = UUID() }
+                        }
+                    }
+                }
+            }
+
+            let tweakDomains: Set<PlistDomain> = [
+                .springboard, .globalPreferences, .uiKit, .coreAnimation, .pasteboard,
+                .accessibility, .safari, .softwareUpdateServices, .mobileSoftwareUpdate,
+                .coreMotion, .chronod
+            ]
+            if springboard.hasBackup(for: tweakDomains) {
                 Section(L("System Tweaks")) {
                     SystemBackupActionRow(
                         title: L("Restore original preferences"),
-                        subtitle: formatDate(springboard.backupDate(for: [.springboard, .globalPreferences])),
+                        subtitle: formatDate(springboard.backupDate(for: tweakDomains)),
                         busy: springboard.busy
                     ) {
-                        Task { await springboard.restoreOriginal(domains: [.springboard, .globalPreferences]) }
+                        Task { await springboard.restoreOriginal(domains: tweakDomains) }
                     }
                 }
             }

@@ -66,7 +66,8 @@ private enum DeviceFilter {
 enum SBCatalog {
     static let groups: [String] = [
         "Software Update",
-        "Dynamic Island", "Lock Screen", "Power", "Date & Time", "Status Bar",
+        "Status Bar", "Notifications", "Home Screen",
+        "Dynamic Island", "Lock Screen", "Power", "Date & Time",
         "Display", "Safari", "Clipboard", "Accessibility",
         "Camera", "Camera Features",
         "Developer",
@@ -118,12 +119,54 @@ enum SBCatalog {
                 detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Force-restart after applying.",
                 onValue: ["1": "HH:mm:ss", "2": "HH:mm:ss"]),
         // Status Bar
+        SBTweak(key: "SBStatusBarSingleTapOpensControlCenter", domain: .globalPreferences, group: "Status Bar",
+                titleKey: "Single-tap status bar opens Control Center",
+                detailKey: "Opens Control Center with a single tap on the status bar instead of swiping down.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "SBShowRSSI", domain: .globalPreferences, group: "Status Bar",
+                titleKey: "Show numeric signal RSSI (dBm)",
+                detailKey: "Displays numeric cellular RSSI signal strength in the status bar.",
+                companionDomains: [.springboard]),
         SBTweak(key: "UIStatusBarShowBuildVersion", domain: .globalPreferences, group: "Status Bar",
                 titleKey: "Show build number in the status bar",
                 detailKey: "Replaces the status-bar clock area with the system build number."),
         SBTweak(key: "SBDisableClockIconSecondsHand", domain: .globalPreferences, group: "Status Bar",
                 titleKey: "Freeze the Clock icon second hand",
                 detailKey: "Stops the live second hand on the Clock app icon."),
+        // Notifications & Alerts
+        SBTweak(key: "SBSuppressNoSimAlert", domain: .globalPreferences, group: "Notifications",
+                titleKey: "Suppress “No SIM Card Installed” alert",
+                detailKey: "Permanently hides the “No SIM Card Installed” popup on SIM-free devices.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "SBAllowNotificationsDuringScreenSharing", domain: .globalPreferences, group: "Notifications",
+                titleKey: "Allow notifications while screen sharing",
+                detailKey: "Continues showing notification banners during screen recording or AirPlay mirroring.",
+                companionDomains: [.springboard]),
+        // Home Screen & Animations
+        SBTweak(key: "SBForceAllAppsToSupportLimitedResizing", domain: .globalPreferences, group: "Home Screen",
+                titleKey: "Force all apps to support window resizing",
+                detailKey: "Allows every app to be resized in windowed / foldable multitasking, even apps that do not opt in.",
+                companionDomains: [.springboard],
+                minOSMajor: 26),
+        SBTweak(key: "SBDisableIconFlyInAnimation", domain: .globalPreferences, group: "Home Screen",
+                titleKey: "Skip unlock icon fly-in animation",
+                detailKey: "Skips the Home Screen icon fly-in transition when unlocking or closing apps.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "SBDisableSnapshots", domain: .globalPreferences, group: "Home Screen",
+                titleKey: "Disable App Switcher snapshots",
+                detailKey: "Stops SpringBoard from capturing app preview snapshots when leaving an app.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "SBDisableParallax", domain: .globalPreferences, group: "Home Screen",
+                titleKey: "Disable wallpaper & icon parallax",
+                detailKey: "Turns off the tilt parallax motion effect on Home Screen icons and wallpaper.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "SBSuppressAppShortcutTruncation", domain: .globalPreferences, group: "Home Screen",
+                titleKey: "Don’t truncate Quick Action titles",
+                detailKey: "Shows full multi-word action titles when long-pressing Home Screen app icons.",
+                companionDomains: [.springboard]),
+        SBTweak(key: "EnableWakeGestureHaptic", domain: .coreMotion, group: "Home Screen",
+                titleKey: "Haptic tap on Raise to Wake",
+                detailKey: "Plays a subtle haptic tap whenever Raise to Wake turns on the screen."),
         // Display (verified non-internal QuartzCore preference)
         SBTweak(key: "CAEnableExternalHighRefreshRateAndVRR", domain: .coreAnimation, group: "Display",
                 titleKey: "External display high refresh rate & VRR",
@@ -250,6 +293,9 @@ enum SBCatalog {
                 ],
                 minOSMajor: 27),
         // Developer
+        SBTweak(key: "showInternalWidgets", domain: .chronod, group: "Developer",
+                titleKey: "Show hidden internal system widgets",
+                detailKey: "Unlocks internal system diagnostic widgets in the Home Screen widget gallery."),
         SBTweak(key: "MetalForceHudEnabled", domain: .globalPreferences, group: "Developer",
                 titleKey: "Metal performance HUD",
                 detailKey: "Forces the Metal performance overlay on apps that render with Metal."),
@@ -334,7 +380,8 @@ final class SpringBoardModel: ObservableObject {
         guard !loaded else { return }
         let store = PlistStore.shared
         let allTweaks = SBCatalog.availableTweaks
-        let activeDomains = Array(Set(allTweaks.flatMap { [$0.domain] + $0.companionDomains }))
+        let sbWritable = SBCatalog.springboardDomainWritable
+        let activeDomains = Array(Set(allTweaks.flatMap { [$0.domain] + $0.companionDomains.filter { sbWritable || $0 != .springboard } }))
         let snapshot: [String: Bool] = await Task.detached {
             var dicts: [PlistDomain: [String: Any]] = [:]
             for domain in activeDomains {
@@ -353,7 +400,7 @@ final class SpringBoardModel: ObservableObject {
             }
             var result: [String: Bool] = [:]
             for tweak in allTweaks {
-                let domainsToCheck = [tweak.domain] + tweak.companionDomains
+                let domainsToCheck = [tweak.domain] + tweak.companionDomains.filter { sbWritable || $0 != .springboard }
                 result[tweak.key] = domainsToCheck.allSatisfy { matches(tweak, in: dicts[$0] ?? [:]) }
             }
             return result
@@ -373,14 +420,15 @@ final class SpringBoardModel: ObservableObject {
         let desired = state
         let base = baseline
         let store = PlistStore.shared
-        let targetDomains = PlistDomain.allCases.filter { domains.contains($0) }
+        let sbWritable = SBCatalog.springboardDomainWritable
+        let targetDomains = PlistDomain.allCases.filter { domains.contains($0) && (sbWritable || $0 != .springboard) }
 
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var usedFallback = false
                 var perDomainChanges: [PlistDomain: [String: Any?]] = [:]
                 for tweak in SBCatalog.availableTweaks(for: domains) where desired[tweak.key] != base[tweak.key] {
-                    let writeDomains = ([tweak.domain] + tweak.companionDomains).filter { domains.contains($0) }
+                    let writeDomains = ([tweak.domain] + tweak.companionDomains).filter { domains.contains($0) && (sbWritable || $0 != .springboard) }
                     for domain in writeDomains {
                         var changes = perDomainChanges[domain] ?? [:]
                         // updateValue keeps an explicit nil in the dictionary; a

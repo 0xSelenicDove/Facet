@@ -21,7 +21,11 @@ An iOS customization utility for Wallet card artwork, custom app icons, app badg
 
 | Category | Tools |
 | --- | --- |
-| Wallet Card Face | Browse Wallet passes, card detail page, interactive drag & pinch-to-zoom crop (`1536×969`), automatic backup, backup history & one-tap restore |
+| Wallet Card Face | Browse Wallet passes, card detail page, interactive drag & pinch-to-zoom crop (`1536×969`), 50+ built-in gallery designs, text overlay, bulk apply, automatic backup & one-tap restore |
+| AirDrop | Remove the 10-minute “Everyone” timeout across all regions (including CN models), optional direct “Everyone” switch & one-tap restore |
+| Watch Pairing | Bidirectional `NanoRegistry` cross-version unlock: pair newer watchOS on current iOS or revive retired Apple Watch models on newer iOS |
+| Liquid Glass | Live preview, per-surface specular rim highlight removal (Dock / Folders / Widgets), clear-glass shadow removal, force Liquid Glass on legacy or opted-out apps, opacity fine-tuning |
+| CarPlay Wallpaper | Preview & replace CarPlay Dark and Light `.cpbitmap` wallpapers (single or batch) at native dimensions with automatic backups |
 | Passcode Theme | Import ZIP / `.passthm` digit artwork, preview all ten keys, inspect system caches automatically, apply with verified backups, restore saved artwork, and optionally refresh SpringBoard |
 | Custom App Icons | Replace Home Screen app icons with square drag/zoom crop, auto-hide original apps in place, single or full layout restore |
 | App Badges | Customize any app's Home Screen red badge (number or text), or clear all badges at once |
@@ -84,3 +88,4 @@ When self-signing, make sure the app's Bundle ID matches your provisioning profi
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
 - [leminlimez — Nugget](https://github.com/leminlimez/Nugget)
+- [leminlimez — CarCanvas](https://github.com/leminlimez/CarCanvas)
