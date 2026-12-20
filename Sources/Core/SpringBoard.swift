@@ -77,7 +77,7 @@ enum SBCatalog {
         // Software Update (hotd0g preference layer)
         SBTweak(key: "SUQueryCustomerBuilds", domain: .softwareUpdateServices, group: "Software Update",
                 titleKey: "Block OTA software updates",
-                detailKey: "Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reboot or respring after applying.",
+                detailKey: "Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reopen Settings → Software Update after applying.",
                 onValue: false,
                 companionDomains: [.mobileSoftwareUpdate]),
         // Dynamic Island
@@ -116,7 +116,7 @@ enum SBCatalog {
         // Date & Time
         SBTweak(key: "AppleICUTimeFormatStrings", domain: .globalPreferences, group: "Date & Time",
                 titleKey: "Show seconds in system time (HH:mm:ss)",
-                detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Force-restart after applying.",
+                detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Refresh SpringBoard after applying.",
                 onValue: ["1": "HH:mm:ss", "2": "HH:mm:ss"]),
         // Status Bar
         SBTweak(key: "SBStatusBarSingleTapOpensControlCenter", domain: .globalPreferences, group: "Status Bar",
@@ -423,16 +423,14 @@ final class SpringBoardModel: ObservableObject {
         let sbWritable = SBCatalog.springboardDomainWritable
         let targetDomains = PlistDomain.allCases.filter { domains.contains($0) && (sbWritable || $0 != .springboard) }
 
-        let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
+        let result: Result<Set<PlistDomain>, Error> = await Task.detached(priority: .userInitiated) {
             do {
-                var usedFallback = false
+                var writtenDomains: Set<PlistDomain> = []
                 var perDomainChanges: [PlistDomain: [String: Any?]] = [:]
                 for tweak in SBCatalog.availableTweaks(for: domains) where desired[tweak.key] != base[tweak.key] {
                     let writeDomains = ([tweak.domain] + tweak.companionDomains).filter { domains.contains($0) && (sbWritable || $0 != .springboard) }
                     for domain in writeDomains {
                         var changes = perDomainChanges[domain] ?? [:]
-                        // updateValue keeps an explicit nil in the dictionary; a
-                        // plain subscript assignment of nil would drop the key.
                         if desired[tweak.key] == true {
                             changes.updateValue(tweak.onValue ?? true, forKey: tweak.key)
                             for extra in tweak.companionKeys {
@@ -449,12 +447,11 @@ final class SpringBoardModel: ObservableObject {
                 }
                 for domain in targetDomains {
                     if let changes = perDomainChanges[domain], !changes.isEmpty {
-                        if try store.write(domain, changes: changes, log: { collector.add($0) }) {
-                            usedFallback = true
-                        }
+                        _ = try store.write(domain, changes: changes, log: { collector.add($0) })
+                        writtenDomains.insert(domain)
                     }
                 }
-                return .success(usedFallback)
+                return .success(writtenDomains)
             } catch {
                 collector.add("[Err] \(error.localizedDescription)")
                 return .failure(error)
@@ -464,16 +461,13 @@ final class SpringBoardModel: ObservableObject {
         busy = false
         log = collector.snapshot
         switch result {
-        case .success(let requiresReboot):
+        case .success(let writtenDomains):
             for tweak in SBCatalog.availableTweaks(for: domains) {
                 baseline[tweak.key] = desired[tweak.key]
             }
-            suggestRespring = !requiresReboot
-            if requiresReboot {
-                alertMessage = L("Changes written directly to disk. Reboot your device immediately without respringing — cfprefsd ignores disk writes on respring and may overwrite them.")
-            } else {
-                alertMessage = L("Changes written. Refresh SpringBoard to apply them.")
-            }
+            let summary = Self.activationSummary(for: writtenDomains, restoring: false)
+            suggestRespring = summary.wantsRespring
+            alertMessage = summary.message
         case .failure(let error):
             suggestRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription
@@ -488,15 +482,14 @@ final class SpringBoardModel: ObservableObject {
         let collector = LineCollector(tag: "springboard")
         let store = PlistStore.shared
         let targetDomains = PlistDomain.allCases.filter { domains.contains($0) && store.hasBackup($0) }
-        let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
+        let result: Result<Set<PlistDomain>, Error> = await Task.detached(priority: .userInitiated) {
             do {
-                var usedFallback = false
+                var restoredDomains: Set<PlistDomain> = []
                 for domain in targetDomains {
-                    if try store.restore(domain, log: { collector.add($0) }) {
-                        usedFallback = true
-                    }
+                    _ = try store.restore(domain, log: { collector.add($0) })
+                    restoredDomains.insert(domain)
                 }
-                return .success(usedFallback)
+                return .success(restoredDomains)
             } catch {
                 collector.add("[Err] \(error.localizedDescription)")
                 return .failure(error)
@@ -505,19 +498,58 @@ final class SpringBoardModel: ObservableObject {
         busy = false
         log = collector.snapshot
         switch result {
-        case .success(let requiresReboot):
+        case .success(let restoredDomains):
             loaded = false
             await load()
-            suggestRespring = !requiresReboot
-            if requiresReboot {
-                alertMessage = L("Original preferences restored on disk. Reboot your device immediately without respringing so cfprefsd loads the restored file.")
-            } else {
-                alertMessage = L("Original preferences restored. Refresh SpringBoard to apply.")
-            }
+            let summary = Self.activationSummary(for: restoredDomains, restoring: true)
+            suggestRespring = summary.wantsRespring
+            alertMessage = summary.message
         case .failure(let error):
             suggestRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription
         }
+    }
+
+    private static func activationSummary(for domains: Set<PlistDomain>, restoring: Bool) -> (wantsRespring: Bool, message: String) {
+        let acts = Set(domains.map(\.activation))
+        if acts.contains(.respring) {
+            return (
+                true,
+                restoring
+                    ? L("Original preferences restored. Refresh SpringBoard to apply.")
+                    : L("Changes written. Refresh SpringBoard to apply them.")
+            )
+        }
+        if acts == [.relaunchApp("Camera")] {
+            return (
+                false,
+                restoring
+                    ? L("Original Camera preferences restored. Force-quit and reopen Camera to apply.")
+                    : L("Camera settings saved. Force-quit and reopen Camera to apply.")
+            )
+        }
+        if acts == [.relaunchApp("Safari")] {
+            return (
+                false,
+                restoring
+                    ? L("Original Safari preferences restored. Force-quit and reopen Safari to apply.")
+                    : L("Safari settings saved. Force-quit and reopen Safari to apply.")
+            )
+        }
+        if acts.contains(.rebootDaemon) {
+            return (
+                false,
+                restoring
+                    ? L("Original preferences restored. Restart your device if the background service does not reload immediately.")
+                    : L("Changes saved. Restart your device if the background service does not pick them up immediately.")
+            )
+        }
+        return (
+            false,
+            restoring
+                ? L("Original preferences restored and active immediately.")
+                : L("Changes saved and active immediately.")
+        )
     }
 
     func runDiagnostics() async {

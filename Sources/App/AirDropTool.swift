@@ -86,7 +86,7 @@ final class AirDropModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Changes written directly to disk. Reboot your device immediately without respringing — cfprefsd and sharingd load com.apple.sharingd.plist on boot.")
+            alertMessage = L("AirDrop settings applied and active immediately — no reboot or respring is needed.")
         case .failure(let error):
             alertMessage = L("Failed: ") + error.localizedDescription
         }
@@ -113,7 +113,7 @@ final class AirDropModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Original preferences restored on disk. Reboot your device immediately without respringing so cfprefsd loads the restored file.")
+            alertMessage = L("Original AirDrop settings restored and active immediately.")
         case .failure(let error):
             alertMessage = L("Failed: ") + error.localizedDescription
         }
@@ -174,7 +174,7 @@ struct AirDropTool: View {
                     Toggle(isOn: $model.setEveryoneNow) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("Also switch receiving mode to “Everyone”"))
-                            Text(L("Sets DiscoverableMode to Everyone on disk so AirDrop is immediately open after rebooting."))
+                            Text(L("Sets DiscoverableMode to Everyone immediately so AirDrop stays open without manual toggling."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -183,7 +183,7 @@ struct AirDropTool: View {
             } header: {
                 Text(L("AirDrop Enhancement"))
             } footer: {
-                Text(L("After tapping Apply, perform a full device reboot (not just Refresh SpringBoard) so cfprefsd and sharingd load the updated preference file."))
+                Text(L("Takes effect immediately upon tapping Apply — sharingd reads this setting live without requiring a reboot or respring."))
             }
 
             if model.hasBackup {

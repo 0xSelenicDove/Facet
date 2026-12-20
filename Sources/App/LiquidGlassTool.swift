@@ -89,6 +89,7 @@ final class LiquidGlassModel: ObservableObject {
     @Published var busyTitle = ""
     @Published var log: [String] = []
     @Published var alertMessage: String?
+    @Published var suggestRespring = false
 
     private var baselineToggles: [String: Bool] = [:]
     private var baselineCustomSpec = false
@@ -202,8 +203,10 @@ final class LiquidGlassModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Changes written directly to disk. Reboot your device immediately without respringing — cfprefsd ignores disk writes on respring and may overwrite them.")
+            suggestRespring = true
+            alertMessage = L("Liquid Glass settings written. Refresh SpringBoard to apply Home Screen & Dock changes (reopen other apps to refresh their controls).")
         case .failure(let error):
+            suggestRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription
         }
     }
@@ -238,14 +241,17 @@ final class LiquidGlassModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Original preferences restored on disk. Reboot your device immediately without respringing so cfprefsd loads the restored file.")
+            suggestRespring = true
+            alertMessage = L("Liquid Glass settings restored to defaults. Refresh SpringBoard to apply.")
         case .failure(let error):
+            suggestRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription
         }
     }
 }
 
 struct LiquidGlassTool: View {
+    @EnvironmentObject private var app: AppModel
     @StateObject private var model = LiquidGlassModel()
     @State private var confirmRestore = false
 
@@ -328,7 +334,7 @@ struct LiquidGlassTool: View {
             } header: {
                 Text(L("Fine-Tuning"))
             } footer: {
-                Text(L("Reboot your device after tapping Apply so SpringBoard and UIKit apps reload .GlobalPreferences.plist."))
+                Text(L("Tap Apply, then Refresh SpringBoard to apply Home Screen and Dock changes immediately (force-quit and reopen other apps to refresh their controls)."))
             }
 
             if anyWrittenSwitch || model.hasBackup {
@@ -366,9 +372,21 @@ struct LiquidGlassTool: View {
         .animation(.easeInOut(duration: 0.18), value: model.busy)
         .alert(Brand.name, isPresented: Binding(
             get: { model.alertMessage != nil },
-            set: { if !$0 { model.alertMessage = nil } }
+            set: { if !$0 { model.alertMessage = nil; model.suggestRespring = false } }
         )) {
-            Button(L("OK")) { model.alertMessage = nil }
+            if model.suggestRespring {
+                Button(L("Refresh SpringBoard")) {
+                    model.alertMessage = nil
+                    model.suggestRespring = false
+                    app.respring()
+                }
+                Button(L("Later"), role: .cancel) {
+                    model.alertMessage = nil
+                    model.suggestRespring = false
+                }
+            } else {
+                Button(L("OK")) { model.alertMessage = nil }
+            }
         } message: {
             Text(model.alertMessage ?? "")
         }

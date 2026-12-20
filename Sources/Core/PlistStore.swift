@@ -6,6 +6,13 @@
 
 import Foundation
 
+enum PlistActivation: Hashable {
+    case immediate
+    case relaunchApp(String)
+    case respring
+    case rebootDaemon
+}
+
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
     case globalPreferences = ".GlobalPreferences"
@@ -23,6 +30,38 @@ enum PlistDomain: String, CaseIterable {
     case chronod = "com.apple.chronod"
 
     var fileName: String { rawValue + ".plist" }
+
+    var activation: PlistActivation {
+        switch self {
+        case .sharingd, .softwareUpdateServices, .mobileSoftwareUpdate, .accessibility:
+            return .immediate
+        case .camera:
+            return .relaunchApp("Camera")
+        case .safari:
+            return .relaunchApp("Safari")
+        case .springboard, .globalPreferences, .uiKit, .coreAnimation, .chronod:
+            return .respring
+        case .nanoRegistry, .pasteboard, .coreMotion:
+            return .rebootDaemon
+        }
+    }
+
+    var darwinNotifications: [String] {
+        switch self {
+        case .sharingd:
+            return ["com.apple.Sharing.prefsChanged"]
+        case .softwareUpdateServices, .mobileSoftwareUpdate:
+            return ["SUPreferencesChangedNotification", "SUPreferencesChangedNotificationAutoUpdate"]
+        case .accessibility:
+            return [
+                "com.apple.accessibility.cache.ax",
+                "com.apple.accessibility.cache.ast",
+                "com.apple.accessibility.cache.back.tap.enabled",
+            ]
+        default:
+            return []
+        }
+    }
 }
 
 enum PlistStoreError: LocalizedError {
@@ -152,8 +191,9 @@ final class PlistStore {
     // MARK: - Write
 
     /// Applies `changes` directly to `/private/var/mobile/Library/Preferences/<domain>.plist`.
-    /// Always returns `true` (direct-file write) because `cfprefsd` caches preferences in memory
-    /// and requires a full device reboot to reload disk edits.
+    /// `cfprefsd` watches preference vnodes via `respondToFileWrittenToBehindOurBack` and reloads
+    /// modified plists automatically; for daemons that also listen to Darwin notifications we post
+    /// them right after verification.
     @discardableResult
     func write(_ domain: PlistDomain, changes: [String: Any?], log: (String) -> Void) throws -> Bool {
         guard !changes.isEmpty else { return false }
@@ -161,7 +201,14 @@ final class PlistStore {
             FacetLog.shared.append("[prefs] set \(key) = \(value.map { "\($0)" } ?? "<remove>") in \(domain.fileName)")
         }
         try writeFileFallback(domain, changes: changes, captureOriginals: true, log: log)
-        return true
+        return domain.activation == .respring
+    }
+
+    private func postDarwinNotifications(for domain: PlistDomain) {
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        for name in domain.darwinNotifications {
+            CFNotificationCenterPostNotification(center, CFNotificationName(name as CFString), nil, nil, true)
+        }
     }
 
     /// Writes the plist file directly after granting `/private/var/mobile/Library`.
@@ -198,8 +245,9 @@ final class PlistStore {
         } catch {
             throw PlistStoreError.io("\(domain.fileName) write/verify failed: \(error.localizedDescription)")
         }
-        FacetLog.shared.append("[prefs] wrote \(changes.count) key(s) directly to \(domain.fileName) — reboot required")
-        log("wrote \(changes.count) key(s) directly to \(domain.fileName) (reboot required)")
+        postDarwinNotifications(for: domain)
+        FacetLog.shared.append("[prefs] wrote + verified \(changes.count) key(s) in \(domain.fileName)")
+        log("wrote + verified \(changes.count) key(s) in \(domain.fileName)")
     }
 
     // MARK: - Restore
@@ -224,7 +272,7 @@ final class PlistStore {
             try? Hotd0g.remove(snapshotPath(domain))
         }
         clearRecorded(domain)
-        return true
+        return domain.activation == .respring
     }
 
     // MARK: - Diagnostics

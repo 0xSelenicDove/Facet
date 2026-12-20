@@ -108,7 +108,7 @@ final class WatchPairingModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Changes written directly to disk. Reboot your device immediately without respringing — cfprefsd and nanoregistryd load com.apple.NanoRegistry.plist on boot.")
+            alertMessage = L("Watch pairing compatibility updated. Force-quit and reopen the Watch app to pair; if nanoregistryd already cached the old table since boot, restart your iPhone once.")
         case .failure(let error):
             alertMessage = L("Failed: ") + error.localizedDescription
         }
@@ -135,7 +135,7 @@ final class WatchPairingModel: ObservableObject {
         await load()
         switch result {
         case .success:
-            alertMessage = L("Original preferences restored on disk. Reboot your device immediately without respringing so cfprefsd loads the restored file.")
+            alertMessage = L("Original Watch pairing settings restored. Restart your iPhone if nanoregistryd still holds the previous compatibility table in memory.")
         case .failure(let error):
             alertMessage = L("Failed: ") + error.localizedDescription
         }
@@ -218,7 +218,7 @@ struct WatchPairingTool: View {
             } header: {
                 Text(L("Legacy Apple Watch"))
             } footer: {
-                Text(L("Existing paired Watch data is preserved. Reboot your iPhone immediately after tapping Apply so nanoregistryd loads the updated compatibility table. Note: major protocol mismatches across very distant watchOS generations may still limit some newer watch faces or sync features."))
+                Text(L("Existing paired Watch data is preserved. Reopen the Watch app after tapping Apply (restart your iPhone once if nanoregistryd already cached the compatibility table since boot). Note: major protocol mismatches across very distant watchOS generations may still limit some newer watch faces or sync features."))
             }
 
             if model.hasBackup {
