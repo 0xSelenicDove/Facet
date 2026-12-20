@@ -65,7 +65,6 @@ private enum DeviceFilter {
 
 enum SBCatalog {
     static let groups: [String] = [
-        "Software Update",
         "Status Bar", "Notifications", "Home Screen",
         "Dynamic Island", "Lock Screen", "Power", "Date & Time",
         "Display", "Safari", "Clipboard", "Accessibility",
@@ -74,12 +73,6 @@ enum SBCatalog {
     ]
 
     static let tweaks: [SBTweak] = [
-        // Software Update (hotd0g preference layer)
-        SBTweak(key: "SUQueryCustomerBuilds", domain: .softwareUpdateServices, group: "Software Update",
-                titleKey: "Block OTA software updates",
-                detailKey: "Sets SUQueryCustomerBuilds = NO in Software Update preferences to prevent over-the-air updates (does not block Finder/iTunes restore). Reopen Settings → Software Update after applying.",
-                onValue: false,
-                companionDomains: [.mobileSoftwareUpdate]),
         // Dynamic Island
         SBTweak(key: "SBAlwaysShowSystemApertureInSnapshots", domain: .springboard, group: "Dynamic Island",
                 titleKey: "Show Dynamic Island in screenshots",
