@@ -308,14 +308,43 @@ final class CardStore {
             let manifestPath = basePath + "/" + name + "/manifest.json"
             guard let data = (try? Hotd0g.readOptional(manifestPath)) ?? nil,
                   let manifest = try? JSONDecoder().decode(BackupManifest.self, from: data) else { continue }
+            // Thumbnail: the backed-up artwork itself (prefer the combined
+            // background, smallest first to keep the list light).
+            let thumbNames = ["cardBackgroundCombined@2x.png", "cardBackgroundCombined.png",
+                              "cardBackgroundCombined@3x.png", "background@2x.png",
+                              "background.png", "background@3x.png"]
+            var thumb: Data? = nil
+            for want in thumbNames where thumb == nil {
+                if let e = manifest.entries.first(where: { $0.kind == "skin" && $0.existed && $0.target == want }),
+                   let storage = e.storage, !storage.contains("/") {
+                    if let raw = (try? Hotd0g.readOptional(basePath + "/" + name + "/files/" + storage)) ?? nil {
+                        thumb = Self.downsampledThumbnail(raw)
+                    }
+                }
+            }
             out.append(BackupEntry(id: manifest.id,
                                    cardID: manifest.cardID,
                                    cardName: manifest.cardName,
                                    createdAt: Date(timeIntervalSince1970: manifest.createdAt),
                                    fileCount: manifest.entries.filter { $0.existed }.count,
-                                   direction: manifest.direction))
+                                   direction: manifest.direction,
+                                   thumbnailData: thumb))
         }
         return out.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    /// Card artwork is ~1500px wide; the backup list shows it at 48x30pt.
+    /// Keep only a small JPEG so a long backup list stays light in memory
+    /// and row rendering never decodes a full-size PNG.
+    private static func downsampledThumbnail(_ data: Data) -> Data? {
+        guard let image = UIImage(data: data) else { return nil }
+        let maxSide: CGFloat = 192
+        let scale = min(1, maxSide / max(image.size.width, image.size.height))
+        guard scale < 1 else { return data }
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let small = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        return small.jpegData(compressionQuality: 0.8)
     }
 
     @discardableResult
