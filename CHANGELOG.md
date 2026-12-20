@@ -4,28 +4,26 @@ English | [简体中文](CHANGELOG_ZH-CN.md)
 
 ## [0.2.6] - 2026-12-21
 
-### Added
+### Highlights
 
-- **AirDrop Permanent “Everyone” Mode** (Tools → AirDrop): disables the 10-minute automatic revert back to “Contacts Only” via `OverrideTimeLimitEveryoneMode` in `com.apple.sharingd.plist` across all regions (including Mainland China models), with optional immediate “Everyone” mode switch and one-tap restore.
-- **Apple Watch Cross-Version Pairing Unlock** (Tools → Watch Pairing): bidirectional `NanoRegistry` compatibility unlock (`maxPairingCompatibilityVersion`, `minPairingCompatibilityVersion`, `minPairingCompatibilityVersionWithChipID`, `minQuickSwitchCompatibilityVersion`, and EOL chip-ID blocklist reset) so you can pair newer watchOS models without updating iOS or revive retired Apple Watch models on newer iOS.
-- **Liquid Glass Customization** (Tools → Liquid Glass): live preview card plus binary-verified `.GlobalPreferences` switches — including **per-surface rim highlight removal** (Dock only, Folders only, Widgets only, or everywhere), clear-glass drop-shadow removal, classic Dock fallback, flat icons, forcing Liquid Glass onto older SDK apps, **overriding developer `Info.plist` Liquid Glass opt-outs (`IgnoreSolariumOptOut`)**, and custom highlight/border opacity sliders.
-- **CarPlay Wallpaper Replacement** (Tools → CarPlay Wallpaper): inspects `com.apple.CarPlayWallpaper` Dark & Light `.cpbitmap` cache slots, previews current wallpapers, replaces single or batch Dark/Light slots in place at exact native dimensions (with automatic untouched backups and one-tap restore).
-- **Verified iOS 27.0+ System Tweaks**: single-tap status bar to open Control Center, numeric cellular RSSI (`dBm`) in status bar, permanent “No SIM Card Installed” alert suppression, force all apps to support window resizing, skip unlock icon fly-in animation, disable App Switcher snapshots, disable wallpaper parallax, allow notifications during screen sharing, haptic tap on Raise to Wake, and unlock hidden internal system widgets.
-- **Block OTA software updates** (System Tweaks → Software Update): sets `SUQueryCustomerBuilds = NO` in `com.apple.softwareupdateservicesd` and `com.apple.MobileSoftwareUpdate` via `hotd0g`, with in-place backup and one-tap restore.
-- **Lock Screen Passcode Theme** (#23): import `.passthm` or ZIP archives containing `0–9` key artwork, preview all ten keys, automatically inspect `TelephonyUI` caches, apply at native dimensions with durable backups and readback verification, save themes locally, and restore original artwork.
-- **Wallet Card Face gallery, text overlay, bulk apply & skin packs** (#41): 50+ built-in card designs across 8 categories, optional custom text overlay in the crop sheet, apply one photo across all Wallet cards at once, and import/export `.json` skin packs.
-- **Batch PNG icon import, status bar presets & settings transfer** (#5): batch-import `bundleID.png` icon folders with auto-matched installed apps, icon restoration slot displacement tracking, status bar named presets, full settings/presets JSON export & import, and full-size backup card artwork preview.
-- **Status Bar SIM badge labels** (#30, closes #68): customize or hide the primary / secondary SIM badge text alongside carrier names on both iOS 16–26 and iOS 27+.
-- **AI Home Organizer advanced API settings** (#76): configure custom HTTP headers (OpenCode compatible), timeout, streaming toggle, `temperature`, `top_p`, `max_tokens`, models path, and extra request body JSON.
-- **Backup list card artwork thumbnails** (#82): displays downsampled card artwork previews in the Backups tab.
+- **AirDrop Permanent “Everyone” Mode** (Tools → AirDrop): disables the 10-minute automatic revert back to “Contacts Only” via `OverrideTimeLimitEveryoneMode` in `com.apple.sharingd.plist` across all regions (including Mainland China models) — **takes effect immediately with no reboot or respring required**, with optional immediate “Everyone” switch and one-tap restore.
+- **Apple Watch Cross-Version Pairing Unlock** (Tools → Watch Pairing): bidirectional `NanoRegistry` compatibility unlock (`maxPairingCompatibilityVersion`, `minPairingCompatibilityVersion`, `minPairingCompatibilityVersionWithChipID`, `minQuickSwitchCompatibilityVersion`, and EOL chip-ID blocklist reset) so lower-iOS iPhones can pair newer watchOS models without updating iOS, and newer iOS can revive retired Apple Watch models (existing Watch data preserved).
+- **Liquid Glass Customization** (Tools → Liquid Glass): live preview card plus binary-verified `.GlobalPreferences` switches (**no KRW needed; applies on Refresh SpringBoard**) — including **per-surface specular rim removal** (Dock only, Folders only, Widgets only, or everywhere while keeping glass refraction), clear-glass drop-shadow removal, classic Dock fallback, flat icons, **forcing Liquid Glass onto older SDK apps**, **overriding developer `Info.plist` Liquid Glass opt-outs (`IgnoreSolariumOptOut`)**, and custom highlight/border opacity sliders.
+- **CarPlay Wallpaper Replacement** (Tools → CarPlay Wallpaper): inspects `com.apple.CarPlayWallpaper` Dark & Light `.cpbitmap` cache slots, previews current wallpapers, and replaces single or batch Dark/Light slots in place at exact native dimensions (reconnect CarPlay to apply; untouched backups kept automatically).
+- **Block OTA Software Updates & Verified iOS 27.0+ System Tweaks**:
+  - **Block OTA software updates** (System Tweaks → Software Update): sets `SUQueryCustomerBuilds = NO` via `hotd0g` and notifies `softwareupdateservicesd` to reload live (reopen Settings → Software Update to apply).
+  - **Status Bar & Home Screen switches** (apply on Refresh SpringBoard): **numeric cellular RSSI (`dBm`) in status bar**, **single-tap status bar to open Control Center**, **permanent “No SIM Card Installed” alert suppression**, **force all apps to support window resizing**, skip unlock icon fly-in animation, disable App Switcher snapshots, disable wallpaper parallax, allow notifications during screen sharing, haptic tap on Raise to Wake, and unlock hidden internal system widgets.
+- **Lock Screen Passcode Theme** (#23): import `.passthm` or ZIP archives containing `0–9` key artwork, preview all ten keys, apply at native dimensions with durable backups and readback verification, save themes locally, and restore original artwork.
+- **Wallet Card Face 50+ built-in gallery, text overlay, bulk apply & skin packs** (#41): 50+ built-in card designs across 8 categories, custom text overlay in the crop sheet, one-tap bulk apply across all Wallet cards, and `.json` skin pack import/export.
+- **Batch PNG icon import, Status Bar SIM badges & presets, Settings transfer & AI Organizer options** (#5, #30, #76, #82): batch-import `bundleID.png` icon folders, customize or hide primary/secondary SIM badge labels (#68), named status bar presets, full settings/presets JSON export & import, advanced AI Home Organizer API parameters, and backup card artwork thumbnails & full-size preview.
 
-### Fixed
+### Hardening & Fixes
 
-- **iOS 17 / 18 `NSFileProviderErrorDomain -1005` on Library grants** (#66, #69, #81): falls back to the PhotosFileProvider traversal route when LocalStorage `fid=` fails.
-- **Custom icons opening `facet.local` in browsers / apps with built-in browsers** (#64, #70, #78): cleared the dummy `https://facet.local` URL in generated WebClip `Info.plist` files.
-- **iOS 16 Wallet card photo picker not presenting crop sheet** (#73): isolated the `.sheet` modifier from `.photosPicker` and added an error alert on load failure.
-- **AI Home Organizer & Backups stability** (#50, #72): fixed custom prompt submission / IME handling, fixed dropping apps inside existing folders when folder inclusion is enabled, and fixed the Backups tab reload loop exhausting sandbox extensions.
-- **Compatibility docs** (#59, closes #55): listed public iOS 27.3 release as supported (`iOS 16.0 – 27.3`).
+- **Boot-safe system file write hardening**: added strict per-key `SystemStatus.framework` subclass preflight validation and live `STStatusBarData` unarchive verification before touching `StatusBarOverrides.archive`, eliminated premature `O_TRUNC` across file writers, and added transactional byte-for-byte readback verification with automatic rollback on mismatch.
+- **Accurate per-domain activation & live reload**: automatically posts Darwin reload notifications after plist edits — AirDrop and OTA blocking activate immediately, Camera and Safari switches apply on app relaunch, and Liquid Glass / System Tweaks offer one-tap Refresh SpringBoard.
+- **Fixed iOS 17 / 18 `NSFileProviderErrorDomain -1005` on Library grants** (#66, #69, #81) via automatic PhotosFileProvider fallback.
+- **Fixed custom icons opening `facet.local` in browsers / in-app browsers** (#64, #70, #78).
+- **Fixed iOS 16 Wallet photo picker crop sheet (#73), AI Home Organizer folder app retention, and Backups tab reload loop (#50, #72)**, and updated compatibility docs to public iOS 27.3 (#55, #59).
 
 ## [0.2.5] - 2026-12-16
 
