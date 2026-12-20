@@ -519,3 +519,9 @@
 "Headers override defaults with the same name. For example, add x-opencode-session and User-Agent for OpenCode." = "Headers override defaults with the same name. For example, add x-opencode-session and User-Agent for OpenCode.";
 "Extra body JSON must be a JSON object." = "Extra body JSON must be a JSON object.";
 "Could not parse AI response." = "Could not parse AI response.";
+
+"Cellular label" = "Cellular label";
+"Second SIM label" = "Second SIM label";
+"Label text (empty to hide)" = "Label text (empty to hide)";
+"Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry." = "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry.";
+"Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device." = "Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device.";

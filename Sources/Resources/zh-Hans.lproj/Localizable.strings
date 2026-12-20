@@ -521,3 +521,9 @@
 "Headers override defaults with the same name. For example, add x-opencode-session and User-Agent for OpenCode." = "同名请求头会覆盖默认值。例如接入 OpenCode 时可添加 x-opencode-session 和 User-Agent（左滑可删除）。";
 "Extra body JSON must be a JSON object." = "额外请求体必须是合法的 JSON 对象。";
 "Could not parse AI response." = "无法解析 AI 返回内容。";
+
+"Cellular label" = "主卡标签";
+"Second SIM label" = "副卡标签";
+"Label text (empty to hide)" = "标签文字（留空隐藏）";
+"Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. On iOS 27+, enabling an override for a SIM replaces its entire cellular entry." = "覆盖状态栏里显示的运营商名称与 SIM 卡标签（如 [H]），标签留空即可隐藏。iOS 27+ 开启某张卡的覆盖会整条替换该卡的蜂窝条目。";
+"Override the cellular name and SIM label shown in the status bar. Leave the label empty to hide it. The second SIM only appears on a dual-SIM device." = "覆盖状态栏里显示的运营商名称与 SIM 卡标签（如 [H]），标签留空即可隐藏。副卡只在双卡设备上显示。";
