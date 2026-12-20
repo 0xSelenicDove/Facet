@@ -424,6 +424,11 @@ final class IconThemeStore {
                 replaced.append(name)
             }
             let bytes = try PropertyListSerialization.data(fromPropertyList: edited, format: .binary, options: 0)
+            guard bytes.starts(with: Data("bplist00".utf8)),
+                  let verified = try? StoredFile.dictionary(bytes, at: URL(fileURLWithPath: path)),
+                  let lists = verified["iconLists"] as? [Any], !lists.isEmpty else {
+                throw IconThemeError.io("IconState preflight check rejected malformed layout")
+            }
             writes.append((path, original, bytes))
         }
         // Keep both layouts recoverable until the record has also been saved.
@@ -453,24 +458,10 @@ final class IconThemeStore {
     }
 
     private func writeRawFile(_ path: String, data: Data) throws {
-        let fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
-        guard fd >= 0 else {
-            throw IconThemeError.io("\((path as NSString).lastPathComponent): \(String(cString: strerror(errno)))")
-        }
-        defer { close(fd) }
-        var ok = true
-        data.withUnsafeBytes { raw in
-            var remaining = raw.count
-            var base = raw.baseAddress
-            while remaining > 0 {
-                let n = Darwin.write(fd, base, remaining)
-                if n <= 0 { ok = false; break }
-                remaining -= n
-                base = base?.advanced(by: n)
-            }
-        }
-        if !ok || fsync(fd) != 0 {
-            throw IconThemeError.io("write \((path as NSString).lastPathComponent): \(String(cString: strerror(errno)))")
+        do {
+            try Hotd0g.writeVerified(path, data, creating: true)
+        } catch {
+            throw IconThemeError.io("\((path as NSString).lastPathComponent): \(error.localizedDescription)")
         }
     }
 

@@ -8,6 +8,7 @@ enum StatusBarArchiveTests {
         try checkHiddenIcons()
         try checkCellularBadges()
         try checkTransfer()
+        try checkWriteSafetyValidation()
         let names: [String?] = ["Primary", "电信🌏", String(repeating: "星", count: 70), nil]
         let bars: [Int?] = [nil, 0, 4]
         for primary in names {
@@ -211,11 +212,120 @@ enum StatusBarArchiveTests {
         precondition(!secBadge.removesLastOverride(from: prevHidden))
     }
 
+    private static func checkWriteSafetyValidation() throws {
+        // 1. Valid full 14-entry archive must pass validateForSystem.
+        var full = StatusBarConfig()
+        full.carrierOn = true; full.carrier = "中国电信"
+        full.carrierBadgeOn = true; full.carrierBadge = "主卡"
+        full.gsmOn = true; full.gsmBars = 4; full.cellularType = 9
+        full.secondaryCarrierOn = true; full.secondaryCarrier = "中国移动"
+        full.secondaryCarrierBadgeOn = true; full.secondaryCarrierBadge = "副"
+        full.secondaryGsmOn = true; full.secondaryGsmBars = 3
+        full.timeOn = true; full.time = "09:41"
+        full.batteryOn = true; full.battery = 100
+        full.wifiOn = true; full.wifiBars = 3
+        full.breadcrumbOn = true; full.breadcrumb = "Facet"
+        full.hideVPN = true
+        full.hideLocation = true
+        full.hideRotationLock = true
+        full.hideAlarm = true
+        full.hideRingerSilence = true
+        full.hideQuietMode = true
+        full.hideBluetooth = true
+        let validData = StatusBarArchive.data(from: full)!
+        precondition(StatusBarArchive.validateForSystem(validData) == nil,
+                     "Full valid archive must pass validateForSystem")
+
+        // 2. XML plist (non-binary) or truncated bytes must be blocked.
+        let parsed = try PropertyListSerialization.propertyList(from: validData, format: nil)
+        let xmlData = try PropertyListSerialization.data(fromPropertyList: parsed, format: .xml, options: 0)
+        precondition(StatusBarArchive.validateForSystem(xmlData) != nil,
+                     "XML plist archive must be blocked")
+        precondition(StatusBarArchive.validateForSystem(Data(validData.prefix(40))) != nil,
+                     "Truncated archive must be blocked")
+        precondition(StatusBarArchive.validateForSystem(Data()) != nil,
+                     "Empty archive must be blocked")
+
+        // 3. Simulated v0.1.4 bootloop bug: encoding locationEntry / quietModeEntry /
+        //    ringerSilenceEntry / bluetoothEntry as base STStatusBarDataEntry MUST be blocked!
+        for badKey in ["locationEntry", "quietModeEntry", "ringerSilenceEntry", "bluetoothEntry"] {
+            let badArchive = BPValue.dict([
+                ("$archiver", .string("NSKeyedArchiver")),
+                ("$version", .int(100000)),
+                ("$top", .dict([("root", .uid(1))])),
+                ("$objects", .array([
+                    .string("$null"),
+                    .dict([
+                        ("statusBarData", .uid(2)),
+                        ("suppressedBackgroundActivityIdentifiers", .uid(5)),
+                        ("$class", .uid(6)),
+                    ]),
+                    .dict([
+                        (badKey, .uid(3)),
+                        ("$class", .uid(4)),
+                    ]),
+                    .dict([
+                        ("enabled", .bool(false)),
+                        ("$class", .uid(7)), // WRONG: base STStatusBarDataEntry!
+                    ]),
+                    .dict([
+                        ("$classname", .string("STStatusBarData")),
+                        ("$classes", .array([.string("STStatusBarData"), .string("NSObject")])),
+                    ]),
+                    .dict([
+                        ("NS.objects", .array([])),
+                        ("$class", .uid(8)),
+                    ]),
+                    .dict([
+                        ("$classname", .string("_SBSystemStatusStatusBarOverridesArchiveRecord")),
+                        ("$classes", .array([.string("_SBSystemStatusStatusBarOverridesArchiveRecord"), .string("NSObject")])),
+                    ]),
+                    .dict([
+                        ("$classname", .string("STStatusBarDataEntry")),
+                        ("$classes", .array([.string("STStatusBarDataEntry"), .string("NSObject")])),
+                    ]),
+                    .dict([
+                        ("$classname", .string("NSSet")),
+                        ("$classes", .array([.string("NSSet"), .string("NSObject")])),
+                    ]),
+                ])),
+            ])
+            let badData = BinaryPlist.encode(badArchive)
+            let reason = StatusBarArchive.validateForSystem(badData)
+            precondition(reason != nil,
+                         "v0.1.4 wrong-subclass archive for \(badKey) MUST be blocked before writing!")
+        }
+
+        // 4. Unknown STStatusBarData key must be blocked.
+        let unknownKeyArchive = BPValue.dict([
+            ("$archiver", .string("NSKeyedArchiver")),
+            ("$version", .int(100000)),
+            ("$top", .dict([("root", .uid(1))])),
+            ("$objects", .array([
+                .string("$null"),
+                .dict([("statusBarData", .uid(2)), ("$class", .uid(5))]),
+                .dict([("vpnEntry", .uid(3)), ("nonExistentBogusEntry", .uid(3)), ("$class", .uid(4))]),
+                .dict([("enabled", .bool(false)), ("$class", .uid(6))]),
+                .dict([("$classname", .string("STStatusBarData")),
+                       ("$classes", .array([.string("STStatusBarData"), .string("NSObject")]))]),
+                .dict([("$classname", .string("_SBSystemStatusStatusBarOverridesArchiveRecord")),
+                       ("$classes", .array([.string("_SBSystemStatusStatusBarOverridesArchiveRecord"), .string("NSObject")]))]),
+                .dict([("$classname", .string("STStatusBarDataEntry")),
+                       ("$classes", .array([.string("STStatusBarDataEntry"), .string("NSObject")]))]),
+            ])),
+        ])
+        precondition(StatusBarArchive.validateForSystem(BinaryPlist.encode(unknownKeyArchive)) != nil,
+                     "Unknown STStatusBarData key must be blocked")
+    }
+
     private static func check(_ data: Data, primary: String?, secondary: String?) {
         guard let actual = StatusBarArchive.carrierNames(from: data) else {
             fatalError("Could not decode a valid status bar archive")
         }
         precondition(actual.primary == primary.map { String($0.prefix(64)) })
         precondition(actual.secondary == secondary.map { String($0.prefix(64)) })
+        if data.starts(with: Data("bplist00".utf8)) {
+            precondition(StatusBarArchive.validateForSystem(data) == nil)
+        }
     }
 }

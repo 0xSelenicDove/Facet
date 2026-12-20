@@ -279,23 +279,21 @@ final class StatusBarStore {
             guard let data = StatusBarArchive.data(from: config) else {
                 throw StatusBarStoreError.io(L("could not build StatusBarOverrides.archive"))
             }
-            try Hotd0g.writeCreating(archiveFile, data)
-            if let readback = try Hotd0g.readOptional(archiveFile), readback == data {
-                log("wrote + verified StatusBarOverrides.archive (\(data.count)B)")
-            } else {
-                throw StatusBarStoreError.io(L("verification failed: StatusBarOverrides.archive"))
+            if let problem = StatusBarArchive.validateForSystem(data) {
+                throw StatusBarStoreError.io("StatusBarOverrides.archive preflight blocked write: \(problem)")
             }
+            try Hotd0g.writeVerified(archiveFile, data, creating: true)
+            log("wrote + verified StatusBarOverrides.archive (\(data.count)B)")
             return
         }
 
         let data = FacetStatusBarOverrideData(config.toNative())
-        try Hotd0g.writeCreating(file, data)
-        // Read back to confirm SpringBoard will see our bytes.
-        if let readback = try Hotd0g.readOptional(file), readback == data {
-            log("wrote + verified statusBarOverrides (\(data.count)B)")
-        } else {
-            throw StatusBarStoreError.io(L("verification failed: statusBarOverrides"))
+        guard data.count == FacetStatusBarOverrideDataSize(),
+              (FacetStatusBarDescribe(data)["valid"] as? Bool) == true else {
+            throw StatusBarStoreError.io("statusBarOverrides struct size validation failed")
         }
+        try Hotd0g.writeVerified(file, data, creating: true)
+        log("wrote + verified statusBarOverrides (\(data.count)B)")
     }
 
     func restore(log: (String) -> Void) throws {

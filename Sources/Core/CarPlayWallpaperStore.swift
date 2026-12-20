@@ -157,18 +157,19 @@ enum CarPlayWallpaperStore {
         }
 
         let payload = try encode(image, original: original, pixelSize: pixelSize, order: order, log: log)
+        guard CPBitmapTemplate.hasCPBitmapSignature(payload),
+              CPBitmapTemplate.pixelSize(payload) == pixelSize else {
+            throw CarPlayError.renderFailed
+        }
         try backUpOnce(original: original, fileName: safeName)
 
         try? Hotd0g.grant(dir)
         do {
-            try Hotd0g.write(path, payload)
+            try Hotd0g.writeVerified(path, payload, creating: false)
         } catch {
             throw CarPlayError.io(error.localizedDescription)
         }
-        guard (try? Hotd0g.readOptional(path)) == payload else {
-            throw CarPlayError.verifyFailed
-        }
-        log("overwrote \(safeName) (\(payload.count) bytes)")
+        log("overwrote + verified \(safeName) (\(payload.count) bytes)")
     }
 
     private static func encode(_ image: CGImage, original: Data, pixelSize: CGSize,
@@ -199,17 +200,17 @@ enum CarPlayWallpaperStore {
         let safeName = (item.fileName as NSString).lastPathComponent
         let path = dir + "/" + safeName
         let bak = backupURL(safeName)
-        guard let data = try? Data(contentsOf: bak), !data.isEmpty else {
+        guard let data = try? Data(contentsOf: bak),
+              !data.isEmpty,
+              CPBitmapTemplate.hasCPBitmapSignature(data),
+              CPBitmapTemplate.pixelSize(data) != nil else {
             throw CarPlayError.backupFailed
         }
         try? Hotd0g.grant(dir)
         do {
-            try Hotd0g.write(path, data)
+            try Hotd0g.writeVerified(path, data, creating: false)
         } catch {
             throw CarPlayError.io(error.localizedDescription)
-        }
-        guard (try? Hotd0g.readOptional(path)) == data else {
-            throw CarPlayError.verifyFailed
         }
         try? fm.removeItem(at: bak)
         log("restored \(safeName)")
@@ -224,9 +225,16 @@ enum CarPlayWallpaperStore {
             let safeName = (name as NSString).lastPathComponent
             let path = dir + "/" + safeName
             let bak = backupURL(safeName)
-            guard Hotd0g.fileExists(path), let data = try? Data(contentsOf: bak), !data.isEmpty else { continue }
-            try Hotd0g.write(path, data)
-            guard (try? Hotd0g.readOptional(path)) == data else { throw CarPlayError.verifyFailed }
+            guard Hotd0g.fileExists(path),
+                  let data = try? Data(contentsOf: bak),
+                  !data.isEmpty,
+                  CPBitmapTemplate.hasCPBitmapSignature(data),
+                  CPBitmapTemplate.pixelSize(data) != nil else { continue }
+            do {
+                try Hotd0g.writeVerified(path, data, creating: false)
+            } catch {
+                throw CarPlayError.io(error.localizedDescription)
+            }
             try? fm.removeItem(at: bak)
             restored += 1
             log("restored \(safeName)")

@@ -821,15 +821,20 @@ final class HomeOrganizerStore {
         try recordAutoBackup(for: plan, dict: origDict, raw: raw, log: log)
 
         let encoded = try PropertyListSerialization.data(fromPropertyList: nextDict, format: .binary, options: 0)
-        try Hotd0g.writeCreating(iconStatePath, encoded)
-        log("wrote IconState.plist (\(encoded.count)B)")
+        guard encoded.starts(with: Data("bplist00".utf8)),
+              let checkDict = try? StoredFile.dictionary(encoded, at: URL(fileURLWithPath: iconStatePath)),
+              let checkLists = checkDict["iconLists"] as? [[Any]], !checkLists.isEmpty else {
+            throw HomeOrganizerError.conservation(L("Safety check failed: invalid layout structure. Aborted without writing."))
+        }
+        try Hotd0g.writeVerified(iconStatePath, encoded, creating: true)
+        log("wrote + verified IconState.plist (\(encoded.count)B)")
 
         let existedDesired = ((try? Hotd0g.readOptional(desiredIconStatePath)) ?? nil) != nil
         log("DesiredIconState existed=\(existedDesired)")
         if existedDesired {
             do {
-                try Hotd0g.writeCreating(desiredIconStatePath, encoded)
-                log("synced DesiredIconState.plist")
+                try Hotd0g.writeVerified(desiredIconStatePath, encoded, creating: true)
+                log("synced + verified DesiredIconState.plist")
             } catch {
                 log("failed to sync DesiredIconState.plist: \(error.localizedDescription)")
             }
@@ -841,12 +846,14 @@ final class HomeOrganizerStore {
         guard let raw = try Hotd0g.readOptional(originalBackupPath) else {
             throw HomeOrganizerError.io(L("No original layout backup found."))
         }
+        _ = try StoredFile.dictionary(raw, at: URL(fileURLWithPath: originalBackupPath))
         try ensureAccess()
-        try Hotd0g.writeCreating(iconStatePath, raw)
-        if let desired = (try? Hotd0g.readOptional(originalDesiredBackupPath)) ?? nil {
-            try? Hotd0g.writeCreating(desiredIconStatePath, desired)
+        try Hotd0g.writeVerified(iconStatePath, raw, creating: true)
+        if let desired = (try? Hotd0g.readOptional(originalDesiredBackupPath)) ?? nil,
+           (try? StoredFile.dictionary(desired, at: URL(fileURLWithPath: originalDesiredBackupPath))) != nil {
+            try? Hotd0g.writeVerified(desiredIconStatePath, desired, creating: true)
         }
-        log("restored initial IconState.plist (\(raw.count)B)")
+        log("restored + verified initial IconState.plist (\(raw.count)B)")
     }
 
     // MARK: - In-Place Layout Snapshots

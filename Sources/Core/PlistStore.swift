@@ -176,7 +176,7 @@ final class PlistStore {
         }
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         let url = URL(fileURLWithPath: path)
-        let existing = try StoredFile.readIfPresent(url)
+        let existing = try Hotd0g.readOptional(path) ?? (try StoredFile.readIfPresent(url))
         var dict = try existing.map { try StoredFile.dictionary($0, at: url) } ?? [:]
         if captureOriginals {
             try snapshot(domain, keys: Array(changes.keys), current: dict)
@@ -188,20 +188,15 @@ final class PlistStore {
                 dict.removeValue(forKey: key)
             }
         }
-        guard let data = try? PropertyListSerialization.data(fromPropertyList: dict, format: .binary, options: 0) else {
-            throw PlistStoreError.io("could not encode \(domain.fileName)")
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: dict, format: .binary, options: 0),
+              data.starts(with: Data("bplist00".utf8)),
+              (try? StoredFile.dictionary(data, at: url)) != nil else {
+            throw PlistStoreError.io("could not encode valid binary plist for \(domain.fileName)")
         }
         do {
-            try Hotd0g.writeCreating(path, data)
+            try Hotd0g.writeVerified(path, data, creating: true)
         } catch {
-            do {
-                try data.write(to: url)
-            } catch {
-                throw PlistStoreError.io("\(domain.fileName) is not writable: \(error.localizedDescription)")
-            }
-        }
-        guard (try? Hotd0g.readOptional(path)) == data || (try? Data(contentsOf: url)) == data else {
-            throw PlistStoreError.io("verification failed: \(domain.fileName)")
+            throw PlistStoreError.io("\(domain.fileName) write/verify failed: \(error.localizedDescription)")
         }
         FacetLog.shared.append("[prefs] wrote \(changes.count) key(s) directly to \(domain.fileName) — reboot required")
         log("wrote \(changes.count) key(s) directly to \(domain.fileName) (reboot required)")
