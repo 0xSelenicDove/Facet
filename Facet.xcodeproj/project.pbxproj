@@ -41,6 +41,7 @@
 		5D60014EFD8537DE153068BF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 15F80643DE44F1C9E49E4C28 /* Localizable.strings */; };
 		617FA485030F4D94CC33649E /* IconThemeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11A4351731107830CE5A1F05 /* IconThemeTool.swift */; };
 		6CCB927DB4051290E9C7C9BF /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA7B7A57341DF27A1FAE321 /* AboutView.swift */; };
+		79BC23848E6C08F6CDB998C8 /* CardExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = A251D103F57F0D81F802C58E /* CardExtras.swift */; };
 		7AAB66F9AC4BE9FB4946F95E /* AirBeepStartSilence.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 8AC828EF10D52AC211E3E3E9 /* AirBeepStartSilence.m4a */; };
 		8293378A07EAA43AB1863767 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB932D92C6B23078511B896 /* ToolsView.swift */; };
 		82C96500CFF2709351008D58 /* AirBeepStopSilence.caf in Resources */ = {isa = PBXBuildFile; fileRef = 85882C1A422962AF8084EAA6 /* AirBeepStopSilence.caf */; };
@@ -121,6 +122,7 @@
 		901F6A907D613DE16D9E2276 /* WalletCardTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletCardTool.swift; sourceTree = "<group>"; };
 		973EC022838148FEC7718A70 /* Facet.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Facet.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9D031D140874981A3633F3C6 /* HomeOrganizerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeOrganizerStore.swift; sourceTree = "<group>"; };
+		A251D103F57F0D81F802C58E /* CardExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardExtras.swift; sourceTree = "<group>"; };
 		A30A753F0E7AD6D984F0188B /* FacetWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FacetWidgets.swift; sourceTree = "<group>"; };
 		A901B6C8D5B4A624211500AA /* StoredFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredFile.swift; sourceTree = "<group>"; };
 		AA7B13505F2F47952CFA13D2 /* CardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStore.swift; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 				D2B94EA1AEA4E57A9F2AF677 /* BadgeTool.swift */,
 				6B5659DD4E202DD2B130BCFA /* Brand.swift */,
 				4D6B54F427BF859E4B484AD7 /* CallToneTool.swift */,
+				A251D103F57F0D81F802C58E /* CardExtras.swift */,
 				F1FAB3559AB916A55DA21977 /* CardFaceApp.swift */,
 				0EAE9425FC10390CBDDA72A4 /* FacetLog.swift */,
 				880676EBC374BDC3F1233565 /* HomeOrganizerTool.swift */,
@@ -397,6 +400,7 @@
 				47BE87256166767820586E5F /* BinaryPlist.swift in Sources */,
 				45540203A2D3DC2800186958 /* Brand.swift in Sources */,
 				0645E321F39729A7387A989F /* CallToneTool.swift in Sources */,
+				79BC23848E6C08F6CDB998C8 /* CardExtras.swift in Sources */,
 				F4B253B0E1F392BE017EE6C8 /* CardFaceApp.swift in Sources */,
 				0D224F802EA00510E5B62A29 /* CardStore.swift in Sources */,
 				FBCE17F9C8789A9E5C362F75 /* FacetLog.swift in Sources */,
