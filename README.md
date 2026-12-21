@@ -15,7 +15,7 @@
   <a href="README.md">English</a> · <a href="README_ZH-CN.md">简体中文</a>
 </p>
 
-An iOS customization utility for Wallet card artwork, custom app icons, app badges, status bar overrides, camera switches, system tweaks, call recording tones, Shortcuts, and Control Center widgets. Supports **iOS 26.0–27.4 beta**. Developed by [huamidev](https://github.com/huami1314).
+An iOS customization utility for Wallet card artwork, custom app icons, app badges, status bar overrides, camera switches, system tweaks, call recording tones, Shortcuts, and Control Center widgets. Supports **iOS 26.0–27.4 beta** and **TrollStore** devices. Developed by [huamidev](https://github.com/huami1314).
 
 ## Features
 
@@ -67,7 +67,7 @@ With Xcode, an iOS Simulator runtime and XcodeGen installed, `scripts/test-keypa
 
 ## Compatibility
 
-- Currently supports only **iOS 26.0 – 27.4 beta** (requires `hotd0g`-compatible build).
+- Currently supports only **iOS 26.0 – 27.4 beta** (requires `hotd0g`-compatible build) and **TrollStore** devices.
 - **Status Bar**: automatically uses the classic `statusBarOverrides` struct on **iOS 16–26** and `StatusBarOverrides.archive` on **iOS 27+**.
 - **Control Center Widgets**: requires **iOS 18.0+**.
 

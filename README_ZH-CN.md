@@ -15,7 +15,7 @@
   <a href="README.md">English</a> · <a href="README_ZH-CN.md">简体中文</a>
 </p>
 
-适用于 iPhone 的系统自定义工具：钱包卡面、自定义应用图标、应用红点角标、状态栏覆盖、原生相机开关、系统调整、通话录音静音、快捷指令与控制中心小组件。支持 **iOS 26.0–27.4 beta**。由 [huamidev](https://github.com/huami1314) 开发。
+适用于 iPhone 的系统自定义工具：钱包卡面、自定义应用图标、应用红点角标、状态栏覆盖、原生相机开关、系统调整、通话录音静音、快捷指令与控制中心小组件。支持 **iOS 26.0–27.4 beta** 以及**巨魔（TrollStore）设备**。由 [huamidev](https://github.com/huami1314) 开发。
 
 ## 功能
 
@@ -67,7 +67,7 @@
 
 ## 系统兼容说明
 
-- **支持范围**：目前仅支持 **iOS 26.0 – 27.4 beta**。
+- **支持范围**：目前仅支持 **iOS 26.0 – 27.4 beta** 以及**巨魔（TrollStore）设备**。
 - **状态栏自动分流**：**iOS 16–26** 自动使用经典 `statusBarOverrides` 结构体；**iOS 27+** 自动使用 `StatusBarOverrides.archive`。
 - **控制中心小组件**：需要 **iOS 18.0+**。
 
